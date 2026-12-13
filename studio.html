@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Melias Studio – Meer</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--teal:#14607A;--teal2:#1B7A8C;--bg:#F4F8F9;--card:#fff;--ink:#173445;--mut:#5b6d78;--line:#dbe5ea;--ok:#3FA45B;--rec:#E04848;--coral:#F2A7A0}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;margin:0;font-family:-apple-system,system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+header{background:var(--teal);color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+header h1{font-size:19px;margin:0 12px 0 0;font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:20px;padding:7px 14px;font-size:14px;cursor:pointer}
+.chip.on{background:#fff;color:var(--teal);border-color:#fff;font-weight:600}
+.sp{flex:1}
+.hbtn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer}
+.hbtn.main{background:#fff;color:var(--teal);font-weight:600}
+nav{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--line);background:#fff}
+nav button{border:0;background:transparent;padding:10px 16px;font-size:15px;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer}
+nav button.on{color:var(--teal);border-bottom-color:var(--teal);font-weight:600}
+#stat{font-size:13px;opacity:.9}
+main{display:flex;flex:1;min-height:0}
+#side{width:330px;border-right:1px solid var(--line);background:#fff;display:flex;flex-direction:column}
+#side .f{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--line);align-items:center;font-size:13px;color:var(--mut)}
+#side .f button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px}
+#side .f button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+#list{overflow:auto;flex:1}
+.cat{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:10px 12px 4px}
+.it{display:flex;align-items:center;gap:10px;padding:7px 12px;cursor:pointer;border-left:3px solid transparent}
+.it:hover{background:#F1F6F8}.it.cur{background:#E3F0F3;border-left-color:var(--teal)}
+.it .e{width:28px;height:28px;font-size:22px;display:flex;align-items:center;justify-content:center}
+.it .e svg{width:26px;height:26px}
+.it .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:11px;height:11px;border-radius:50%;background:#d3dbe0;flex:none}.dot.ok{background:var(--ok)}
+.it .n{font-size:11px;color:var(--mut)}
+#work{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:24px}
+.pic{width:180px;height:180px;display:flex;align-items:center;justify-content:center;font-size:140px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.pic svg{width:170px;height:170px}
+.big{font-size:44px;font-weight:600;text-align:center;margin:8px 0 4px;max-width:900px}
+.other{color:var(--mut);font-size:16px;margin-bottom:6px}
+.hint{background:#FFF6E0;border:1px solid #F1DDA6;color:#6b5414;border-radius:8px;padding:8px 12px;font-size:14px;margin:6px 0;max-width:640px;text-align:center}
+.recrow{display:flex;align-items:center;gap:18px;margin:18px 0 8px}
+.rec{width:104px;height:104px;border-radius:50%;background:var(--rec);border:6px solid #fff;box-shadow:0 0 0 2px var(--rec);cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:600}
+.rec.on{animation:pr 1s ease-in-out infinite;background:#B82E2E}
+@keyframes pr{50%{box-shadow:0 0 0 10px rgba(224,72,72,.25)}}
+.sbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;font-size:15px;cursor:pointer;color:var(--ink)}
+.sbtn:disabled{opacity:.4}
+.meter{width:320px;height:10px;background:#e6edf0;border-radius:5px;overflow:hidden;margin:4px 0}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5DBB63,#F2C14E,#E04848)}
+#msg{min-height:22px;font-size:14px;color:var(--mut);margin:6px 0}
+.others{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.others button{border:1px solid var(--line);background:#F7FAFB;border-radius:14px;padding:5px 10px;font-size:13px;cursor:pointer}
+.opts{font-size:13px;color:var(--mut);margin-top:14px;display:flex;gap:16px;align-items:center}
+kbd{background:#eef2f4;border:1px solid #d5dde2;border-radius:4px;padding:1px 6px;font-size:12px}
+#tel{display:none;padding:22px;overflow:auto;flex:1;min-height:0}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.pc .top{display:flex;gap:14px;align-items:center}
+.ph{width:96px;height:96px;border-radius:50%;background:#FFF4E6 center/cover no-repeat;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center;font-size:44px;cursor:pointer;flex:none}
+.pc h3{margin:0 0 4px;font-size:18px}
+.slot{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.slot .tx{flex:1;font-size:14px}
+.slot .tx small{display:block;color:var(--mut)}
+.mini{width:44px;height:44px;border-radius:50%;background:var(--rec);border:3px solid #fff;box-shadow:0 0 0 1px var(--rec);cursor:pointer;flex:none}
+.mini.on{animation:pr 1s infinite;background:#B82E2E}
+.ib{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 9px;cursor:pointer;font-size:13px}
+.lead{max-width:900px;color:var(--mut);margin:0 0 16px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+ <h1>Melias Studio · Meer</h1>
+ <div class="chips" id="spk"></div>
+ <div class="chips" id="lng"></div>
+ <div class="sp"></div>
+ <span id="stat"></span>
+ <label class="hbtn">Paket laden<input type="file" id="imp" accept=".json,application/json" hidden></label>
+ <button class="hbtn main" id="exp">Exportieren: melia-stimmen.json</button>
+</header>
+<nav><button class="on" data-t="w">Wörter und Sätze</button><button data-t="t">Telefon</button></nav>
+<main id="wmain">
+ <div id="side"><div class="f">Zeigen: <button data-f="all" class="on">Alle</button><button data-f="miss">Nur fehlende</button><span class="sp"></span><span id="cnt"></span></div><div id="list"></div></div>
+ <div id="work"></div>
+</main>
+<div id="tel"></div>
+<script>
+'use strict';
+const WORDS=[
+// vorhandene IDs (Melias Garten)
+['fisch','🐟','der Fisch','balık','tiere'],['wal','🐋','der Wal','balina','tiere'],['delfin','🐬','der Delfin','yunus','tiere'],['krabbe','🦀','die Krabbe','yengeç','tiere'],['schildkroete','🐢','die Schildkröte','kaplumbağa','tiere'],
+['rot','🔴','rot','kırmızı','farben'],['blau','🔵','blau','mavi','farben'],['gelb','🟡','gelb','sarı','farben'],['gruen','🟢','grün','yeşil','farben'],
+['eins','1️⃣','eins','bir','zahlen'],['zwei','2️⃣','zwei','iki','zahlen'],['drei','3️⃣','drei','üç','zahlen'],
+['hallo','👋','Hallo!','Merhaba!','saetze'],['lob1','⭐','Super!','Aferin!','saetze'],['lob2','👏','Toll gemacht!','Çok güzel!','saetze'],['lob3','😊','Ja, genau!','Evet, doğru!','saetze'],['nochmal','👀','Schau nochmal.','Bir daha bak.','saetze'],
+['gute-nacht','🌙','Gute Nacht','İyi geceler','saetze'],['schlaflied','🎶','Schlaflied (ganzes Lied)','Ninni (bütün şarkı)','lieder'],
+['apfel','🍎','der Apfel','elma','essen'],['banane','🍌','die Banane','muz','essen'],
+['gross','🐳','groß','büyük','woerter'],['klein','🐠','klein','küçük','woerter'],
+['kaese','🧀','der Käse','peynir','essen'],['milch','🥛','die Milch','süt','essen'],['brot','🍞','das Brot','ekmek','essen'],
+// neu: Meer
+['muschel','🐚','die Muschel','deniz kabuğu','meer'],['seestern','⭐','der Seestern','deniz yıldızı','meer'],['qualle','🪼','die Qualle','denizanası','meer'],['krake','🐙','der Krake','ahtapot','meer'],
+['kugelfisch','🐡','der Kugelfisch','balon balığı','meer'],['seepferdchen','🐴','das Seepferdchen','denizatı','meer'],['perle','⚪','die Perle','inci','meer'],
+['kreis','⚫','der Kreis','daire','formen'],['dreieck','🔺','das Dreieck','üçgen','formen'],['quadrat','🟦','das Quadrat','kare','formen'],['stern','⭐','der Stern','yıldız','formen'],
+['orange','🟠','orange','turuncu','farben'],['lila','🟣','lila','mor','farben'],
+['tomate','🍅','die Tomate','domates','essen'],['tomaten','🍅','Tomaten','','essen'],['olive','🫒','die Olive','zeytin','essen'],['oliven','🫒','Oliven','','essen'],
+['paprika','🫑','die Paprika','biber','essen'],['ananas','🍍','die Ananas','ananas','essen'],['pizza','🍕','die Pizza','pizza','essen'],
+['ei','🥚','das Ei','yumurta','essen'],['karotte','🥕','die Karotte','havuç','essen'],['korb','🧺','der Korb','sepet','dinge'],
+['pflaster','🩹','das Pflaster','yara bandı','dinge'],['taschentuch','🤧','das Taschentuch','mendil','dinge'],['decke','🛏️','die Decke','battaniye','dinge'],['teddy','🧸','der Teddy','ayıcık','dinge'],['telefon','☎️','das Telefon','telefon','dinge'],
+// Satzbausteine
+['wo-ist','❓','Wo ist …','… nerede?','saetze'],['leg','🍕','Leg …','… koy','saetze'],['drauf','🍕','… drauf','','saetze'],
+['was-kaufen','🛒','Was kaufen wir?','Ne alalım?','saetze'],['mach-farbe','🎨','Mach …','… yap','saetze'],
+['mach-gross','🐡','Mach ihn groß!','Büyüt onu!','saetze'],['mach-klein','🐡','Mach ihn klein!','Küçült onu!','saetze'],
+['tschuess','👋','Tschüss!','Güle güle!','saetze'],['sauber','🫧','Jetzt ist er sauber!','Tertemiz oldu!','saetze'],
+['teddy-knie','🧸','Teddy hat Aua am Knie.','Ayıcığın dizi acıyor.','saetze'],['teddy-nase','🧸','Teddys Nase läuft.','Ayıcığın burnu akıyor.','saetze'],
+['teddy-kalt','🧸','Teddy ist kalt.','Ayıcık üşüyor.','saetze'],['teddy-gut','🧸','Danke! Jetzt geht es Teddy gut.','Teşekkürler! Ayıcık iyileşti.','saetze'],
+['spiel-nach','🥛','Spiel mir nach!','Benden sonra çal!','saetze'],
+['schnell','🐬','schnell','hızlı','woerter'],['langsam','🐢','langsam','yavaş','woerter'],['wer-ist','❓','Wer ist …','Kim …','saetze'],['welcher-fisch','🎣','Welcher Fisch ist …','Hangi balık …','saetze'],['schlaf-gut','😴','Schlaf gut!','İyi uykular!','saetze'],
+['was-kommt','🐚','Was kommt jetzt?','Sırada ne var?','saetze'],['nach-hause','🧭','Bring den Fisch nach Hause!','Balığı evine götür!','saetze'],['nachmalen','✏️','Mal mit dem Finger nach!','Parmağınla çiz!','saetze'],
+['schau-gut','👀','Schau gut hin!','İyi bak!','saetze'],['was-fehlt','👀','Was fehlt?','Ne eksik?','saetze'],['wo-mehr','🐟','Wo sind mehr?','Hangisinde daha çok var?','saetze'],
+['was-zuerst','🐢','Was kommt zuerst?','Önce ne olur?','saetze'],['und-dann','🐢','Und dann?','Sonra?','saetze'],
+['teller','🍽️','der Teller','tabak','dinge'],['schuh','👟','der Schuh','ayakkabı','dinge'],['auto','🚗','das Auto','araba','dinge'],['fenster','🪟','das Fenster','pencere','dinge'],['boot','⛵','das Boot','tekne','dinge'],
+['blitzblank','✨','Blitzblank!','Pırıl pırıl!','saetze']
+];
+const WD={};WORDS.forEach(w=>WD[w[0]]={id:w[0],e:w[1],de:w[2],tr:w[3],cat:w[4]});
+
+/* =================== SVG-Bilder =================== */
+const SVGI={
+seestern:'<svg viewBox="0 0 100 100"><path d="M50 6 L61 36 L94 38 L68 58 L77 91 L50 72 L23 91 L32 58 L6 38 L39 36 Z" fill="#F08A5D" stroke="#C4603A" stroke-width="4" stroke-linejoin="round"/><g fill="#FFD3B8"><circle cx="50" cy="50" r="4"/><circle cx="50" cy="28" r="3"/><circle cx="70" cy="44" r="3"/><circle cx="30" cy="44" r="3"/><circle cx="61" cy="68" r="3"/><circle cx="39" cy="68" r="3"/></g></svg>',
+qualle:'<svg viewBox="0 0 100 100"><g fill="none" stroke="#C987C0" stroke-width="4" stroke-linecap="round"><path d="M30 52 q-6 10 0 20 q6 10 0 20"/><path d="M44 54 q6 10 0 20 q-6 10 0 20"/><path d="M57 54 q-6 10 0 20 q6 10 0 20"/><path d="M70 52 q6 10 0 20 q-6 10 0 18"/></g><path d="M16 52 Q16 12 50 12 Q84 12 84 52 Q75 58 67 52 Q58 58 50 52 Q42 58 33 52 Q25 58 16 52Z" fill="#E7A3D8" stroke="#B66AA8" stroke-width="3"/><circle cx="40" cy="35" r="4" fill="#5A2E5A"/><circle cx="60" cy="35" r="4" fill="#5A2E5A"/><path d="M44 43 q6 5 12 0" stroke="#5A2E5A" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+seepferdchen:'<svg viewBox="0 0 100 100"><path d="M48 44 q-14 2 -12 14 q8 -2 12 -8z" fill="#F7D488"/><path d="M50 30 Q68 44 60 62 Q54 76 42 80 Q30 82 30 71 Q30 62 39 63 Q45 65 43 71" fill="none" stroke="#F2B544" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><rect x="56" y="17" width="28" height="9" rx="4.5" fill="#F2B544"/><circle cx="52" cy="22" r="13" fill="#F2B544"/><path d="M44 10 l4 -6 l4 6 l4 -5 l2 7" fill="#E09A2E"/><circle cx="55" cy="20" r="3.2" fill="#3C2A10"/><g stroke="#E09A2E" stroke-width="2.5" stroke-linecap="round"><path d="M56 40 l6 -2M60 50 l7 0M58 60 l6 2"/></g></svg>',
+perle:'<svg viewBox="0 0 100 100"><path d="M8 60 Q50 98 92 60 Q50 72 8 60Z" fill="#E8A8B8" stroke="#C07A8C" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="48" r="22" fill="#F7F2F8" stroke="#D4C6DA" stroke-width="3"/><circle cx="42" cy="40" r="6" fill="#fff"/></svg>',
+kreis:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#E8776F"/></svg>',
+dreieck:'<svg viewBox="0 0 100 100"><path d="M50 8 L94 88 L6 88Z" fill="#F2C14E" stroke="#F2C14E" stroke-width="6" stroke-linejoin="round"/></svg>',
+quadrat:'<svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="7" fill="#4FA3D9"/></svg>',
+stern:'<svg viewBox="0 0 100 100"><path d="M50 4 L62 37 L97 38 L69 59 L79 93 L50 73 L21 93 L31 59 L3 38 L38 37Z" fill="#7BC67E" stroke="#7BC67E" stroke-width="4" stroke-linejoin="round"/></svg>',
+taschentuch:'<svg viewBox="0 0 100 100"><path d="M16 30 L84 22 L88 84 L12 88Z" fill="#F6FBFF" stroke="#8FB8D6" stroke-width="3" stroke-linejoin="round"/><path d="M16 30 Q46 48 84 22" fill="none" stroke="#8FB8D6" stroke-width="3"/><path d="M30 64 q20 -7 40 0" stroke="#CFE3F2" stroke-width="3" fill="none"/></svg>',
+decke:'<svg viewBox="0 0 100 100"><rect x="8" y="20" width="84" height="62" rx="10" fill="#8FB8E8"/><g stroke="#6A93C8" stroke-width="5"><path d="M8 41H92M8 61H92M36 20V82M64 20V82"/></g><rect x="8" y="20" width="84" height="62" rx="10" fill="none" stroke="#5C83B8" stroke-width="3"/></svg>'
+};
+
+const HINTS={'wo-ist':{de:'Nur „Wo ist“ sprechen, als Frage offen lassen. Das Tier kommt danach.',tr:'Nur „nerede?“ sprechen. Das Wort davor kommt aus einer eigenen Aufnahme.'},
+'leg':{de:'Nur „Leg“ sprechen (wie in „Leg die Tomate drauf“).',tr:'Nur „koy“ sprechen (wie in „domates koy“).'},'drauf':{de:'Nur „drauf“ sprechen, als Satzende.'},
+'mach-farbe':{de:'Nur „Mach“ sprechen (wie in „Mach Grün!“).',tr:'Nur „yap“ sprechen (wie in „yeşil yap“).'},
+'tomaten':{de:'Mehrzahl ohne Artikel, z. B. nach „zwei“.'},'oliven':{de:'Mehrzahl ohne Artikel, z. B. nach „zwei“.'},
+'wer-ist':{de:'Nur „Wer ist“ sprechen, als Frage offen lassen (danach kommt „schnell“ oder „langsam“).',tr:'Nur „Kim“ sprechen, fragend (danach kommt „hızlı“ oder „yavaş“).'},'welcher-fisch':{de:'Nur „Welcher Fisch ist“ sprechen, offen lassen (danach kommt die Farbe).',tr:'Nur „Hangi balık“ sprechen (danach kommt die Farbe).'},
+'was-kommt':{de:'Ganzer Satz, neugierig gefragt.'},'nach-hause':{de:'Ganzer Satz, auffordernd und freundlich.'},'nachmalen':{de:'Ganzer Satz.'},'und-dann':{de:'Kurz und neugierig.',tr:'Kurz und neugierig.'},
+'schlaflied':{de:'Ein ganzes Schlaflied, ruhig gesungen. Darf mehrere Minuten lang sein.',tr:'Bir ninni, sakin sesle. Birkaç dakika sürebilir.'}};
+const CATS=[['meer','Meerestiere'],['tiere','Tiere'],['formen','Formen'],['farben','Farben'],['zahlen','Zahlen'],['essen','Essen'],['dinge','Dinge'],['woerter','Wörter'],['saetze','Sätze und Bausteine'],['lieder','Lieder']];
+function icon(id){return SVGI[id]||(WD[id]?WD[id].e:'')}
+function slug(n){return n.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+const $=s=>document.querySelector(s);
+/* ---------- Speicher ---------- */
+let db=null;const MEM={voices:new Map(),meta:new Map()};
+function open(){return new Promise(r=>{try{const q=indexedDB.open('melias-studio',1);q.onupgradeneeded=()=>{q.result.createObjectStore('voices');q.result.createObjectStore('meta')};q.onsuccess=()=>{db=q.result;r()};q.onerror=()=>r()}catch(e){r()}})}
+function tx(st,mode,fn){return new Promise(r=>{if(!db){r(fn(null));return}try{const t=db.transaction(st,mode);const q=fn(t.objectStore(st));if(q&&'onsuccess' in q){q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined)}else{t.oncomplete=()=>r(true);t.onerror=()=>r(false)}}catch(e){r(undefined)}})}
+const V={put:(k,b)=>db?tx('voices','readwrite',s=>s.put(b,k)):(MEM.voices.set(k,b),1),get:k=>db?tx('voices','readonly',s=>s.get(k)):MEM.voices.get(k),del:k=>db?tx('voices','readwrite',s=>s.delete(k)):MEM.voices.delete(k),keys:async()=>db?((await tx('voices','readonly',s=>s.getAllKeys()))||[]):[...MEM.voices.keys()]};
+const M={put:(k,v)=>db?tx('meta','readwrite',s=>s.put(v,k)):MEM.meta.set(k,v),get:k=>db?tx('meta','readonly',s=>s.get(k)):MEM.meta.get(k)};
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+/* ---------- Zustand ---------- */
+let SPK=lsGet('studio-spk',[{name:'Mama',lang:'de'},{name:'Papa Ibo',lang:'tr'},{name:'Dawud',lang:'de'}]);
+let st=Object.assign({sp:SPK[0].name,lang:SPK[0].lang,filter:'all',cur:WORDS[0][0],auto:true},lsGet('studio-st',{}));
+let KEYS=new Set();let PHONE=[];
+const saveSt=()=>{lsSet('studio-st',st);lsSet('studio-spk',SPK)};
+const has=(id,L,sp)=>KEYS.has(id+'|'+L+'|'+sp);
+const needs=(id,L)=>WD[id][L]!=='';
+function order(){const out=[];CATS.forEach(([c])=>WORDS.forEach(w=>{if(w[4]===c)out.push(w[0])}));WORDS.forEach(w=>{if(!out.includes(w[0]))out.push(w[0])});return out}
+const ORDER=order();
+/* ---------- Audio ---------- */
+let ctx=null;function ac(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running')ctx.resume();return ctx}
+let playing=null;
+async function playBlob(b){if(!b)return;stopPlay();const c=ac();const buf=await c.decodeAudioData(await b.arrayBuffer());const s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);s.start();playing=s;return new Promise(r=>s.onended=r)}
+function stopPlay(){try{playing&&playing.stop()}catch(e){}playing=null}
+/* ---------- Aufnahme ---------- */
+let stream=null,rec=null,chunks=[],an=null,meterRAF=0,recTarget=null;
+async function ensureMic(){if(stream)return true;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:false,channelCount:1}});const c=ac();const src=c.createMediaStreamSource(stream);an=c.createAnalyser();an.fftSize=1024;src.connect(an);return true}catch(e){msg('Kein Mikrofon-Zugriff. Bitte in der Adresszeile erlauben.',true);return false}}
+function meter(){const el=document.querySelector('.meter i');if(!an||!el)return;const d=new Float32Array(an.fftSize);an.getFloatTimeDomainData(d);let p=0;for(const x of d)p=Math.max(p,Math.abs(x));el.style.width=Math.min(100,p*140)+'%';meterRAF=requestAnimationFrame(meter)}
+async function startRec(target){if(rec)return;stopPlay();if(!await ensureMic())return;recTarget=target;chunks=[];
+ let mime='';['audio/webm;codecs=opus','audio/webm','audio/mp4'].some(m=>{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m)){mime=m;return true}});
+ rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=onStop;rec.start();target.onStart&&target.onStart();meter();msg('Aufnahme läuft … zum Beenden nochmal drücken (oder Leertaste).')}
+function stopRec(){if(rec&&rec.state==='recording')rec.stop()}
+async function onStop(){cancelAnimationFrame(meterRAF);const t=recTarget;const blob=new Blob(chunks,{type:rec.mimeType});rec=null;t.onEnd&&t.onEnd();msg('Wird bearbeitet …');
+ try{const wav=await processRec(blob);if(!wav){msg('Zu leise oder zu kurz – bitte nochmal.',true);return}await V.put(t.key,wav);KEYS.add(t.key);msg('Gespeichert ✓ ('+(wav.size/1024).toFixed(0)+' KB)');t.after&&t.after(wav)}catch(e){console.error(e);msg('Fehler beim Bearbeiten: '+e.message,true)}}
+// Stille abschneiden, Klick entfernen, Lautstärke angleichen, 16 kHz mono WAV
+async function processRec(blob){const c=ac();const buf=await c.decodeAudioData(await blob.arrayBuffer());const sr=buf.sampleRate;
+ let d=new Float32Array(buf.length);for(let ch=0;ch<buf.numberOfChannels;ch++){const x=buf.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]+=x[i]/buf.numberOfChannels}
+ const a=Math.floor(sr*.12),b=d.length-Math.floor(sr*.2);if(b-a<sr*.15)return null;d=d.slice(a,b); // Tasten-Klick am Anfang/Ende weg
+ const R=16000;const off=new OfflineAudioContext(1,Math.ceil(d.length*R/sr),R);const ib=off.createBuffer(1,d.length,sr);ib.copyToChannel(d,0);const s=off.createBufferSource();s.buffer=ib;const hp=off.createBiquadFilter();hp.type='highpass';hp.frequency.value=70;s.connect(hp);hp.connect(off.destination);s.start();
+ let x=(await off.startRendering()).getChannelData(0).slice();
+ const fr=160;const n=Math.floor(x.length/fr);if(n<5)return null;const rms=new Float32Array(n);for(let i=0;i<n;i++){let s2=0;for(let j=0;j<fr;j++){const v=x[i*fr+j];s2+=v*v}rms[i]=Math.sqrt(s2/fr)}
+ const sorted=[...rms].sort((p,q)=>p-q);const noise=sorted[Math.floor(n*.15)];const pk=sorted[n-1];const thr=Math.max(noise*3,pk*.08,.003);
+ let f=-1,l=-1;for(let i=0;i<n;i++)if(rms[i]>thr){if(f<0)f=i;l=i}if(f<0||(l-f)*fr<R*.12)return null;
+ const st0=Math.max(0,f*fr-Math.floor(R*.08)),en=Math.min(x.length,(l+1)*fr+Math.floor(R*.18));x=x.slice(st0,en);
+ let sp=0,cn=0,peak=0;for(let i=f;i<=l;i++)if(rms[i]>thr){sp+=rms[i]*rms[i];cn++}const srms=Math.sqrt(sp/Math.max(1,cn));for(const v of x)peak=Math.max(peak,Math.abs(v));
+ const g=Math.min(.12/srms,.89/peak,20);const fd=Math.floor(R*.015);for(let i=0;i<x.length;i++){let v=x[i]*g;if(i<fd)v*=i/fd;if(i>x.length-fd)v*=(x.length-i)/fd;x[i]=v}
+ return wavBlob(x,R)}
+function wavBlob(x,R){const b=new ArrayBuffer(44+x.length*2),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+x.length*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,R,true);v.setUint32(28,R*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,x.length*2,true);
+ for(let i=0;i<x.length;i++){const s=Math.max(-1,Math.min(1,x[i]));v.setInt16(44+i*2,s<0?s*32768:s*32767,true)}return new Blob([b],{type:'audio/wav'})}
+function msg(t,bad){const m=$('#msg');if(m){m.textContent=t;m.style.color=bad?'#B23A3A':''}}
+/* ---------- Kopf ---------- */
+function renderHead(){const s=$('#spk');s.innerHTML='';SPK.forEach(p=>{const b=document.createElement('button');b.className='chip'+(p.name===st.sp?' on':'');b.textContent=p.name;b.onclick=()=>{st.sp=p.name;st.lang=p.lang;saveSt();renderAll()};s.appendChild(b)});
+ const add=document.createElement('button');add.className='chip';add.textContent='+ Person';add.onclick=()=>{const n=(prompt('Name der Person (z. B. Oma, Tante Ayşe):')||'').trim();if(!n)return;if(SPK.some(p=>p.name===n)){alert('Gibt es schon.');return}const tr=confirm('Spricht '+n+' Türkisch?\nOK = Türkisch, Abbrechen = Deutsch');SPK.push({name:n,lang:tr?'tr':'de'});st.sp=n;st.lang=tr?'tr':'de';saveSt();renderAll()};s.appendChild(add);
+ const l=$('#lng');l.innerHTML='';[['de','Deutsch'],['tr','Türkisch']].forEach(([v,t])=>{const b=document.createElement('button');b.className='chip'+(st.lang===v?' on':'');b.textContent=t;b.onclick=()=>{st.lang=v;const p=SPK.find(p=>p.name===st.sp);if(p)p.lang=v;saveSt();renderAll()};l.appendChild(b)});
+ let tot=0,mine=0;ORDER.forEach(id=>{if(needs(id,st.lang)){tot++;if(has(id,st.lang,st.sp))mine++}});$('#stat').textContent=`${st.sp} · ${st.lang==='de'?'Deutsch':'Türkisch'}: ${mine} von ${tot} aufgenommen · gesamt ${KEYS.size} Aufnahmen`}
+/* ---------- Liste ---------- */
+function renderList(){const L=st.lang;const el=$('#list');el.innerHTML='';let miss=0;
+ CATS.forEach(([c,name])=>{const ids=ORDER.filter(id=>WD[id].cat===c&&needs(id,L));const vis=ids.filter(id=>st.filter==='all'||!has(id,L,st.sp));miss+=ids.filter(id=>!has(id,L,st.sp)).length;if(!vis.length)return;
+  const h=document.createElement('div');h.className='cat';h.textContent=name;el.appendChild(h);
+  vis.forEach(id=>{const r=document.createElement('div');r.className='it'+(id===st.cur?' cur':'');const n=[...KEYS].filter(k=>k.startsWith(id+'|'+L+'|')).length;
+   r.innerHTML=`<span class="e">${icon(id)}</span><span class="t">${WD[id][L]}</span><span class="n">${n>1?n+' Sprecher':''}</span><span class="dot ${has(id,L,st.sp)?'ok':''}"></span>`;r.onclick=()=>{st.cur=id;saveSt();renderAll()};el.appendChild(r)})});
+ $('#cnt').textContent=miss?miss+' fehlen':'alles da ✓';const c=el.querySelector('.cur');if(c){const t=c.offsetTop-el.offsetTop;if(t<el.scrollTop||t>el.scrollTop+el.clientHeight-40)el.scrollTop=t-el.clientHeight/3}}
+/* ---------- Arbeitsfläche ---------- */
+function nextId(dir,onlyMiss){const L=st.lang;const ids=ORDER.filter(id=>needs(id,L));let i=ids.indexOf(st.cur);for(let k=0;k<ids.length;k++){i=(i+dir+ids.length)%ids.length;if(!onlyMiss||!has(ids[i],L,st.sp))return ids[i]}return null}
+function renderWork(){const L=st.lang,id=st.cur,w=WD[id];const key=id+'|'+L+'|'+st.sp;const O=L==='de'?'tr':'de';const hint=HINTS[id]&&HINTS[id][L];
+ const fromGarten=['tiere','zahlen','woerter','lieder'].includes(w.cat)||['rot','blau','gelb','gruen','hallo','lob1','lob2','lob3','nochmal','gute-nacht','apfel','banane','kaese','milch','brot'].includes(id);
+ $('#work').innerHTML=`<div class="pic">${icon(id)}</div><div class="big">${w[L]}</div><div class="other">${w[O]?(O==='de'?'Deutsch: ':'Türkisch: ')+w[O]:''}${fromGarten?' · <i>vermutlich schon aus „Melias Garten“ vorhanden</i>':''}</div>
+ ${hint?`<div class="hint">${hint}</div>`:''}
+ <div class="recrow"><button class="sbtn" id="prev">← Zurück</button><div class="rec" id="rec">${has(id,L,st.sp)?'Neu':'Aufnahme'}</div><button class="sbtn" id="next">Weiter →</button></div>
+ <div class="meter"><i></i></div><div id="msg">${has(id,L,st.sp)?'Schon aufgenommen von '+st.sp+'. Drücken nimmt neu auf.':'Noch nicht aufgenommen.'} <kbd>Leertaste</kbd> = Aufnahme starten/stoppen · <kbd>←</kbd> <kbd>→</kbd> blättern</div>
+ <div style="display:flex;gap:8px;margin-top:6px"><button class="sbtn" id="play" ${has(id,L,st.sp)?'':'disabled'}>▶ Anhören</button><button class="sbtn" id="del" ${has(id,L,st.sp)?'':'disabled'}>Löschen</button></div>
+ <div class="others" id="others"></div>
+ <div class="opts"><label><input type="checkbox" id="auto" ${st.auto?'checked':''}> Nach der Aufnahme abspielen und zum nächsten fehlenden Wort springen</label></div>`;
+ const oth=[...KEYS].filter(k=>k.startsWith(id+'|')&&k!==key);const ob=$('#others');oth.forEach(k=>{const b=document.createElement('button');const p=k.split('|');b.textContent='▶ '+p[2]+' ('+p[1]+')';b.onclick=async()=>playBlob(await V.get(k));ob.appendChild(b)});
+ $('#prev').onclick=()=>{st.cur=nextId(-1,false);saveSt();renderAll()};$('#next').onclick=()=>{st.cur=nextId(1,false);saveSt();renderAll()};
+ $('#play').onclick=async()=>playBlob(await V.get(key));$('#del').onclick=async()=>{if(!confirm('Diese Aufnahme löschen?'))return;await V.del(key);KEYS.delete(key);renderAll()};
+ $('#auto').onchange=e=>{st.auto=e.target.checked;saveSt()};
+ $('#rec').onclick=()=>toggleWordRec()}
+function toggleWordRec(){if(rec){stopRec();return}const L=st.lang,id=st.cur;const key=id+'|'+L+'|'+st.sp;const btn=$('#rec');
+ startRec({key,onStart(){btn.classList.add('on');btn.textContent='Stopp'},onEnd(){btn.classList.remove('on');btn.textContent='Neu'},async after(wav){renderHead();renderList();$('#play').disabled=false;$('#del').disabled=false;await playBlob(wav);
+  if(st.auto&&st.cur===id){const n=nextId(1,true);if(n&&n!==id){setTimeout(()=>{st.cur=n;saveSt();renderAll()},350)}else msg('Alles für '+st.sp+' aufgenommen ✓')}}})}
+/* ---------- Telefon ---------- */
+// Vorschläge je Person (nur Ideen – frei sprechen ist genauso gut)
+const MSGS_BY={
+ dawud:['Hallo Melia, hier ist Dawud! Ich freu mich schon, mit dir die Kängurus zu sehen.','Hallo Melia! Ich hoffe, du hast einen guten Flug.','Guten Morgen, Melia! Ich hoffe, du hast gut geschlafen.','Hallo Melia! Ich freu mich schon, mit dir die Koalas anzuschauen.','Hey Melia, hier ist Dawud! Schaust du gerade aus dem Fenster? Wir fliegen über die Wolken.','Hallo Melia! Bald sehen wir zusammen das große Meer in Australien.'],
+ mama:['Hallo Melia, hier ist Mama! Ich hab dich ganz doll lieb.','Melia, du bist so toll! Bis gleich!','Schlaf gut, mein Schatz. Gute Nacht!','Guten Morgen, mein Schatz! Hast du gut geschlafen?','Hallo Melia! Schau mal aus dem Fenster, wir fliegen ganz hoch.','Bald sind wir in Australien und sehen die Kängurus!'],
+ 'papa-ibo':['Merhaba Melia! Seni çok seviyorum.','Melia, sen harikasın! Görüşürüz!','İyi uykular canım. İyi geceler!','Günaydın Melia! İyi uyudun mu?','Melia, pencereden bak! Bulutların üstündeyiz.','Yakında Avustralya’da kangurları göreceğiz!']};
+const MSGS_DEF={de:['Hallo Melia, hier ist {n}! Schön, dich zu hören.','Hallo Melia! Ich hoffe, du hast einen guten Flug.','Guten Morgen, Melia! Ich hoffe, du hast gut geschlafen.','Hallo Melia! Viel Spaß in Australien!','Hallo Melia! Ich freu mich schon, dich bald wiederzusehen.','Gute Nacht, Melia! Bis morgen.'],tr:['Merhaba Melia, ben {n}! Sesini duymak çok güzel.','Merhaba Melia! İyi uçuşlar!','Günaydın Melia! Umarım iyi uyumuşsundur.','Merhaba Melia! Avustralya’da çok eğlen!','Merhaba Melia! Seni yakında görmeyi dört gözle bekliyorum.','İyi geceler Melia! Yarın görüşürüz.']};
+const SLOTS=6;
+function sugg(id,p,n){const a=(MSGS_BY[id]&&((id==='papa-ibo')===(p.lang==='tr')))?MSGS_BY[id]:MSGS_DEF[p.lang];return (a[n-1]||'').replace('{n}',p.name)}
+async function renderTel(){const T=$('#tel');T.innerHTML=`<p class="lead">Für jede Person ein Foto hochladen (Klick auf den Kreis) und bis zu 6 kurze Nachrichten aufnehmen. Je mehr verschiedene, desto spannender: Die App spielt jedes Mal eine andere. In der App tippt Melia auf das Foto, das Telefon klingelt und eine der Nachrichten wird abgespielt. Die Vorschläge sind nur eine Idee, sprecht gern frei.</p><div class="pcards" id="pcs"></div>`;
+ const pcs=$('#pcs');for(const p of SPK){const id=slug(p.name);const ph=PHONE.find(x=>x.id===id)||{};const card=document.createElement('div');card.className='pc';
+  card.innerHTML=`<div class="top"><label class="ph" style="${ph.photo?`background-image:url('${ph.photo}')`:''}">${ph.photo?'':'📷'}<input type="file" accept="image/*" hidden></label><div><h3>${p.name}</h3><div style="color:var(--mut);font-size:13px">${p.lang==='de'?'Deutsch':'Türkisch'} · ${ph.photo?'Foto ✓':'noch kein Foto'}</div>${ph.photo?'<button class="ib rmph" style="margin-top:6px">Foto entfernen</button>':''}</div></div>`;
+  card.querySelector('input').onchange=async e=>{const f=e.target.files[0];if(!f)return;const url=await shrink(f);setPhone(id,p,url)};
+  const rm=card.querySelector('.rmph');if(rm)rm.onclick=()=>setPhone(id,p,'');
+  for(let n=1;n<=SLOTS;n++){const key=`tel-${id}-${n}|${p.lang}|${p.name}`;const s=document.createElement('div');s.className='slot';const done=KEYS.has(key);
+   s.innerHTML=`<div class="mini" title="Aufnahme"></div><div class="tx">Nachricht ${n} ${done?'✓':''}<small>${sugg(id,p,n)}</small></div><button class="ib pl" ${done?'':'disabled'}>▶</button><button class="ib dl" ${done?'':'disabled'}>✕</button>`;
+   const mb=s.querySelector('.mini');mb.onclick=()=>{if(rec){stopRec();return}startRec({key,onStart(){mb.classList.add('on')},onEnd(){mb.classList.remove('on')},async after(w){await savePhoneEntry(id,p);renderHead();await renderTel();playBlob(w)}})};
+   s.querySelector('.pl').onclick=async()=>playBlob(await V.get(key));s.querySelector('.dl').onclick=async()=>{if(!confirm('Nachricht löschen?'))return;await V.del(key);KEYS.delete(key);renderTel()};card.appendChild(s)}
+  const m=document.createElement('div');m.id='msg';card.appendChild(m);pcs.appendChild(card)}}
+async function savePhoneEntry(id,p){if(!PHONE.find(x=>x.id===id)){PHONE.push({id,name:p.name,lang:p.lang,photo:''});await M.put('phone',PHONE)}}
+async function setPhone(id,p,url){let e=PHONE.find(x=>x.id===id);if(!e){e={id,name:p.name,lang:p.lang,photo:''};PHONE.push(e)}e.photo=url;e.name=p.name;e.lang=p.lang;await M.put('phone',PHONE);renderTel()}
+function shrink(f){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=400;const c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d');const m=Math.min(img.width,img.height);g.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);res(c.toDataURL('image/jpeg',.8))};img.onerror=rej;img.src=URL.createObjectURL(f)})}
+/* ---------- Import / Export ---------- */
+const toDataURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+$('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const btn=$('#stat');btn.textContent='Paket wird geladen …';
+ try{const j=JSON.parse(await f.text());const v=j.voices||{};let add=0,keep=0;for(const k of Object.keys(v)){if(KEYS.has(k)){keep++;continue}const b=await (await fetch(v[k])).blob();await V.put(k,b);KEYS.add(k);add++;if(add%25===0)btn.textContent='Paket wird geladen … '+add}
+  const extra={};Object.keys(j).forEach(k=>{if(!['voices','phone'].includes(k))extra[k]=j[k]});const old=(await M.get('extra'))||{};
+  // Wörter zusammenführen (vorhandene Einträge behalten)
+  const ws=(old.words||[]).slice();(extra.words||[]).forEach(w=>{if(!ws.some(x=>x.id===w.id))ws.push(w)});await M.put('extra',Object.assign({},old,extra,{words:ws}));
+  if(Array.isArray(j.phone))j.phone.forEach(p=>{const ex=PHONE.find(x=>x.id===p.id);if(!ex)PHONE.push(p);else if(!ex.photo&&p.photo)ex.photo=p.photo});await M.put('phone',PHONE);
+  // Sprecher aus dem Paket übernehmen
+  [...KEYS].forEach(k=>{const p=k.split('|');if(p[2]&&!p[0].startsWith('tel-')&&!SPK.some(s=>s.name===p[2]))SPK.push({name:p[2],lang:p[1]==='tr'?'tr':'de'})});saveSt();
+  alert(add+' Aufnahmen übernommen'+(keep?', '+keep+' schon vorhanden (eigene Aufnahme behalten)':'')+'.');renderAll()}catch(err){alert('Datei konnte nicht gelesen werden: '+err.message)}e.target.value=''};
+$('#exp').onclick=async()=>{const b=$('#exp');b.disabled=true;b.textContent='Wird erstellt …';
+ try{const extra=(await M.get('extra'))||{};const voices={};const ks=await V.keys();for(const k of ks){voices[k]=await toDataURL(await V.get(k))}
+  const words=(extra.words||[]).slice();WORDS.forEach(w=>{if(!words.some(x=>x.id===w[0]))words.push({id:w[0],e:w[1],de:w[2],tr:w[3],cat:w[4],img:''})});
+  const pack=Object.assign({},extra,{app:'melias-garten',version:2,voices,words,stories:extra.stories||[],texts:extra.texts||{},phone:PHONE.filter(p=>p.photo||ks.some(k=>k.startsWith('tel-'+p.id+'-')))});
+  const blob=new Blob([JSON.stringify(pack)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='melia-stimmen.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  b.textContent='Exportiert ✓ ('+(blob.size/1048576).toFixed(1)+' MB)';setTimeout(()=>b.textContent='Exportieren: melia-stimmen.json',4000)}catch(err){alert('Export fehlgeschlagen: '+err.message);b.textContent='Exportieren: melia-stimmen.json'}b.disabled=false};
+/* ---------- Tabs & Tasten ---------- */
+let tab='w';document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));$('#wmain').style.display=tab==='w'?'flex':'none';$('#tel').style.display=tab==='t'?'block':'none';renderAll()});
+document.querySelectorAll('#side .f button').forEach(b=>b.onclick=()=>{st.filter=b.dataset.f;document.querySelectorAll('#side .f button').forEach(x=>x.classList.toggle('on',x===b));saveSt();renderList()});
+document.addEventListener('keydown',e=>{if(tab!=='w'||e.target.tagName==='INPUT')return;if(e.code==='Space'){e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();if(!e.repeat)toggleWordRec()}else if(e.code==='ArrowRight'&&!rec){st.cur=nextId(1,false);saveSt();renderAll()}else if(e.code==='ArrowLeft'&&!rec){st.cur=nextId(-1,false);saveSt();renderAll()}else if(e.code==='Enter'&&!rec){$('#play').click()}});
+function renderAll(){if(!WD[st.cur]||!needs(st.cur,st.lang))st.cur=ORDER.find(id=>needs(id,st.lang));renderHead();if(tab==='w'){renderList();renderWork()}else renderTel()}
+(async()=>{await open();KEYS=new Set(await V.keys());PHONE=(await M.get('phone'))||[];document.querySelectorAll('#side .f button').forEach(x=>x.classList.toggle('on',x.dataset.f===st.filter));renderAll()})();
+window.__studio={processRec,wavBlob,V,M,get KEYS(){return KEYS},get PHONE(){return PHONE}};
+</script>
+</body>
+</html>
