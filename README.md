@@ -1,3 +1,7 @@
-# Melias Meer
+# Melias Spiele
 
-Ruhige Offline-Spiele-App fürs iPad (Unterwasserwelt). Stimmenaufnahmen werden nur lokal auf dem Gerät gespeichert, nicht in diesem Repository.
+- `/` Melias Meer
+- `/garten/` Melias Garten
+- `/studio.html` Aufnahme-Studio (Laptop oder Handy)
+
+Stimmen und Fotos liegen nicht in diesem Repository, sondern privat auf dem eigenen Server und werden mit einem geheimen Schlüssel abgerufen.

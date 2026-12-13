@@ -122,7 +122,7 @@ const WORDS=[
 ['muschel','🐚','die Muschel','deniz kabuğu','meer'],['seestern','⭐','der Seestern','deniz yıldızı','meer'],['qualle','🪼','die Qualle','denizanası','meer'],['krake','🐙','der Krake','ahtapot','meer'],
 ['kugelfisch','🐡','der Kugelfisch','balon balığı','meer'],['seepferdchen','🐴','das Seepferdchen','denizatı','meer'],['perle','⚪','die Perle','inci','meer'],
 ['kreis','⚫','der Kreis','daire','formen'],['dreieck','🔺','das Dreieck','üçgen','formen'],['quadrat','🟦','das Quadrat','kare','formen'],['stern','⭐','der Stern','yıldız','formen'],
-['orange','🟠','orange','turuncu','farben'],['lila','🟣','lila','mor','farben'],
+['farbe-orange','🟠','orange','turuncu','farben'],['lila','🟣','lila','mor','farben'],
 ['tomate','🍅','die Tomate','domates','essen'],['tomaten','🍅','Tomaten','','essen'],['olive','🫒','die Olive','zeytin','essen'],['oliven','🫒','Oliven','','essen'],
 ['paprika','🫑','die Paprika','biber','essen'],['ananas','🍍','die Ananas','ananas','essen'],['pizza','🍕','die Pizza','pizza','essen'],
 ['ei','🥚','das Ei','yumurta','essen'],['karotte','🥕','die Karotte','havuç','essen'],['korb','🧺','der Korb','sepet','dinge'],
@@ -170,6 +170,7 @@ function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('melias-m
 function idb(store,mode,fn){return new Promise(res=>{if(!db){res(fn(null));return}try{const tx=db.transaction(store,mode);const st=tx.objectStore(store);const r=fn(st);if(r&&'onsuccess' in r){r.onsuccess=()=>res(r.result);r.onerror=()=>res(undefined)}else{tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)}}catch(e){res(undefined)}})}
 async function vPut(k,blob){if(!db){MEM.voices.set(k,blob);return}await idb('voices','readwrite',s=>s.put(blob,k))}
 async function vGet(k){if(!db)return MEM.voices.get(k);return idb('voices','readonly',s=>s.get(k))}
+async function vDel(k){if(!db){MEM.voices.delete(k);return}await idb('voices','readwrite',s=>s.delete(k))}
 async function vKeys(){if(!db)return[...MEM.voices.keys()];return (await idb('voices','readonly',s=>s.getAllKeys()))||[]}
 async function mPut(k,v){if(!db){MEM.meta.set(k,v);return}await idb('meta','readwrite',s=>s.put(v,k))}
 async function mGet(k){if(!db)return MEM.meta.get(k);return idb('meta','readonly',s=>s.get(k))}
@@ -396,11 +397,11 @@ function formen(el){bg(el);const pa=playArea(el);const W=pa.clientWidth,H=pa.cli
   else{result('formen',false,3);nochmal(it.el)}})}
 
 /* =================== 6 Farben mischen =================== */
-const COL={rot:'#E5484D',gelb:'#F5C842',blau:'#3B82D6',orange:'#F08C2E',gruen:'#4CAF50',lila:'#8E5CC9'};
-const MIX={'gelb+rot':'orange','blau+gelb':'gruen','blau+rot':'lila'};
+const COL={rot:'#E5484D',gelb:'#F5C842',blau:'#3B82D6','farbe-orange':'#F08C2E',gruen:'#4CAF50',lila:'#8E5CC9'};
+const MIX={'gelb+rot':'farbe-orange','blau+gelb':'gruen','blau+rot':'lila'};
 function blobSVG(c){return `<svg viewBox="0 0 100 100" style="width:100%;height:100%"><path d="M50 8 C74 6 94 24 92 50 C90 76 72 94 48 92 C24 90 8 72 10 48 C12 26 28 10 50 8Z" fill="${c}"/><ellipse cx="36" cy="32" rx="10" ry="7" fill="#fff" opacity=".35"/></svg>`}
 function farben(el){bg(el);const pa=playArea(el);const W=pa.clientWidth,H=pa.clientHeight,m=Math.min(W,H);const L=Math.min(lvl('farben'),1);
- const goal=L?rnd(['orange','gruen','lila']):null;const top=goal?H*.3:0;
+ const goal=L?rnd(['farbe-orange','gruen','lila']):null;const top=goal?H*.3:0;
  if(goal){const g=mk('div','abs paper',blobSVG(COL[goal]),pa);const gs=Math.min(H*.26,m*.3);place(g,(W-gs)/2,0,gs,gs);g.style.opacity=.9;const ring=mk('div','abs',null,pa);place(ring,(W-gs)/2-gs*.08,-gs*.08,gs*1.16,gs*1.16);ring.style.cssText+=';border:.7vmin dashed rgba(255,255,255,.6);border-radius:50%';T(()=>MACH(goal),600)}
  const base=['rot','gelb','blau'];const pos=tilesIn({clientWidth:W,clientHeight:H-top},3,m*.36);
  const items=base.map((c,i)=>{const p=pos[i];const e=mk('div','abs btn paper',blobSVG(COL[c]),pa);place(e,p.x,top+p.y,p.s,p.s);return{el:e,c,x:p.x,y:top+p.y,s:p.s}});
@@ -635,7 +636,7 @@ function schwarm(el){bg(el);const W=el.clientWidth,H=el.clientHeight,m=Math.min(
 /* ---------- Angeln ---------- */
 function boatSVG(sail){return `<svg viewBox="0 0 200 140" style="width:100%;height:100%;overflow:visible"><path d="M100 22 V92" stroke="#7A5636" stroke-width="5"/><path class="sail" d="M106 26 L106 86 L164 86 Z" fill="${sail}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M8 90 H192 L166 130 H34 Z" fill="#E88D8D"/><path d="M8 90 H192 L188 98 H12 Z" fill="#C86A6A"/><circle cx="70" cy="110" r="6" fill="#FFF4E6"/><circle cx="130" cy="110" r="6" fill="#FFF4E6"/><path d="M150 92 L192 40" stroke="#7A5636" stroke-width="4" stroke-linecap="round"/></svg>`}
 function angeln(el){bg(el);const pa=playArea(el);const W=pa.clientWidth,H=pa.clientHeight,m=Math.min(W,H);const L=lvl('angeln');
- const cset=[['rot','gelb','blau'],['rot','gelb','blau','gruen'],['rot','gelb','blau','gruen','orange'],['rot','gelb','blau','gruen','orange','lila']][L];
+ const cset=[['rot','gelb','blau'],['rot','gelb','blau','gruen'],['rot','gelb','blau','gruen','farbe-orange'],['rot','gelb','blau','gruen','farbe-orange','lila']][L];
  const nf=[3,4,5,6][L];const want=L>=1?rnd(cset):null;let cols=shuffle(cset).slice(0,nf);while(cols.length<nf)cols.push(rnd(cset));if(want&&!cols.includes(want))cols[0]=want;cols=shuffle(cols);
  const bw=Math.min(m*.5,W*.55),bh=bw*.7;const bx=(W-bw)/2;const boat=mk('div','abs paper btn',boatSVG(want?COL[want]:'#FFFDF6'),pa);place(boat,bx,0,bw,bh);boat.style.zIndex=6;
  const tip=[bx+bw*.96,bh*.29];
@@ -892,10 +893,29 @@ function putzen(el){bg(el);const pa=playArea(el);const W=pa.clientWidth,H=pa.cli
 
 const GAMES={blasen,putzen,muster,weg,spur,fehlt,mehr,folge,taschenlampe,schatz,baden,kugel,schwarm,angeln,formen,farben,pizza,einkaufen,teddy,telefon,aquarium,glaeser,wal,tempo,quallen,bett};
 
+
+/* =================== Automatische Aktualisierung vom Server (Dawuds Studio) =================== */
+const MCFG=(()=>{let c=null;try{const q=new URLSearchParams(location.search).get('melia');if(q){const j=JSON.parse(atob(q.replace(/-/g,'+').replace(/_/g,'/')));if(j&&j.u&&j.k){c=j;LS.set('meer-cloud',j)}}}catch(e){}return c||LS.get('meer-cloud',null)})();
+let cloudBusy=false,cloudTry=0;
+const toDataURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r('');f.readAsDataURL(b)});
+const cloudRelevant=key=>{const id=key.split('|')[0];return !!WD[id]||id.startsWith('tel-')||id.startsWith('schlaflied')};
+async function cloudSync(force){if(!MCFG||cloudBusy||!navigator.onLine)return;if(!force&&Date.now()-cloudTry<5*60e3)return;cloudTry=Date.now();cloudBusy=true;
+ try{const base=MCFG.u.replace(/\/$/,''),k='?k='+encodeURIComponent(MCFG.k);const get=(p,o)=>fetch(base+p+k,Object.assign({cache:'no-store'},o||{}));
+  const stt=(await mGet('cloud'))||{rev:-1,h:{}};const rv=await (await get('/api/rev')).json();if(rv.rev===stt.rev&&!force)return;
+  const ix=await (await get('/api/index')).json();const todo=Object.entries(ix.voices).filter(([key,v])=>cloudRelevant(key)&&stt.h[key]!==v.h);let i=0,fail=0;
+  const worker=async()=>{while(i<todo.length){const[key,v]=todo[i++];try{const r=await get('/api/blob/'+v.h,{cache:'default'});if(!r.ok){fail++;continue}await vPut(key,new Blob([await r.blob()],{type:v.t||'audio/wav'}));stt.h[key]=v.h}catch(e){fail++}}};
+  await Promise.all([worker(),worker(),worker(),worker()]);
+  for(const key of Object.keys(stt.h)){if(!ix.voices[key]){await vDel(key);delete stt.h[key]}}
+  const old=PHONE||[];const phone=[];for(const p of Object.values(ix.meta.phone||{})){if(!p||p.del)continue;let photo='',ph=p.photo&&p.photo.h;if(ph){const o=old.find(x=>x.ph===ph);if(o)photo=o.photo;else{try{const r=await get('/api/blob/'+ph,{cache:'default'});if(r.ok)photo=await toDataURL(new Blob([await r.blob()],{type:p.photo.t||'image/jpeg'}))}catch(e){fail++}}}phone.push({id:p.id,name:p.name,lang:p.lang,photo,ph})}
+  await mPut('phone',phone);if(!fail)stt.rev=ix.rev;stt.when=Date.now();stt.n=Object.keys(stt.h).length;await mPut('cloud',stt);bufCache.clear();await loadIndex()
+ }catch(e){}finally{cloudBusy=false}}
+window.addEventListener('online',()=>cloudSync(true));
+
 /* =================== Navigation & Elternmenü =================== */
 tap(document.getElementById('home'),()=>{blub();if(!cur)return;if(cur.fn===areaScene||cur.back==='home')go(homeScene);else if(cur.back)go(areaScene,cur.back);else go(homeScene)});
 (function(){const g=document.getElementById('gear');let t=0;const cancel=()=>clearTimeout(t);g.addEventListener('pointerdown',e=>{e.preventDefault();t=setTimeout(openParent,1500)});['pointerup','pointercancel','pointerleave'].forEach(ev=>g.addEventListener(ev,cancel))})();
 function seg(key,opts){return `<div class="seg" data-k="${key}">`+opts.map(([v,l])=>`<button data-v="${v}" class="${String(SET[key])===String(v)?'on':''}">${l}</button>`).join('')+'</div>'}
+async function cloudInfo(){if(!MCFG)return 'Nicht eingerichtet. Die App einmal über den Einrichtungslink aus dem Studio öffnen.';const c=(await mGet('cloud'))||{};return c.when?`Zuletzt aktualisiert: ${new Date(c.when).toLocaleString('de-AT')} · ${c.n||0} Aufnahmen`:'Noch nicht aktualisiert (braucht Internet).'}
 async function openParent(){stopSpeech();const p=document.getElementById('parent'),pan=document.getElementById('pan');await loadIndex();
  const all=Object.keys(VIDX);const spk=new Set();all.forEach(k=>VIDX[k].forEach(v=>spk.add(v.sp)));const total=all.reduce((a,k)=>a+VIDX[k].length,0);
  const need=WORDS.map(w=>w[0]).filter(id=>id!=='schlaflied');const miss=L=>need.filter(id=>WD[id][L]!==''&&!VIDX[id+'|'+L]);const md=miss('de'),mt=miss('tr');
@@ -904,28 +924,27 @@ async function openParent(){stopSpeech();const p=document.getElementById('parent
  <div class="row"><div class="lab">Sprache der Stimme</div>${seg('lang',[['de','Deutsch'],['tr','Türkisch'],['both','Beide abwechselnd']])}</div>
  <div class="row"><div class="lab">Lautstärke</div>${seg('vol',[['low','Leise'],['mid','Mittel'],['high','Laut']])}</div>
  <div class="row"><div class="lab">Computerstimme, wenn eine Aufnahme fehlt</div>${seg('tts',[['false','Aus'],['true','An']])}</div>
- <div class="row"><div class="lab">Stimmenpaket (melia-stimmen.json aus dem Studio)</div><label class="act main" style="display:inline-block">Paket laden<input type="file" id="pfile" style="display:none"></label> <span id="pstat"></span></div>
+ <div class="row"><div class="lab">Stimmen vom Server</div><div class="info" id="cst">${await cloudInfo()}</div><button class="act" id="cnow" style="margin-top:8px">Jetzt aktualisieren</button></div>
  <div class="row info">Aufnahmen: <b>${total}</b>${spk.size?' · Sprecher: '+[...spk].join(', '):''}<br>Telefon-Personen: ${PHONE.length||'keine (Standardbilder)'}<br>Schlaflied: ${all.some(k=>k.startsWith('schlaflied'))?'vorhanden':'fehlt (Meeresrauschen)'}<br>
  Fehlend Deutsch (${md.length}): ${md.slice(0,40).join(', ')||'–'}<br>Fehlend Türkisch (${mt.length}): ${mt.slice(0,40).join(', ')||'–'}<br>Offline bereit: ${off}</div>
- <div class="row"><button class="act" id="preset">Schwierigkeit zurücksetzen</button> <button class="act" id="pclear">Alle Aufnahmen löschen</button></div>`;
+ <div class="row"><button class="act" id="preset">Schwierigkeit zurücksetzen</button></div>`;
  p.classList.add('on');
  pan.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.k;let v=b.dataset.v;if(k==='tts')v=v==='true';SET[k]=v;saveSet();setVolume();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(k==='vol')chime(659,.2,1)});
  document.getElementById('pclose').onclick=()=>p.classList.remove('on');
- document.getElementById('pclear').onclick=async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich alle löschen? Nochmal tippen';b.style.borderColor='#E25B5B';return}b.textContent='Wird gelöscht …';if(db)await idb('voices','readwrite',s=>s.clear());else MEM.voices.clear();await mPut('phone',[]);bufCache.clear();await loadIndex();b.textContent='Gelöscht';setTimeout(openParent,700)};
+ document.getElementById('cnow').onclick=async()=>{const c=document.getElementById('cst');c.textContent='Wird aktualisiert …';await cloudSync(true);c.innerHTML=await cloudInfo()};
  document.getElementById('preset').onclick=()=>{Object.keys(LV).forEach(k=>delete LV[k]);LS.set('meer-lv',LV);document.getElementById('preset').textContent='Zurückgesetzt'};
- document.getElementById('pfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const st=document.getElementById('pstat');st.textContent='lädt …';
-  try{const j=JSON.parse(await f.text());const v=j.voices||{};let n=0;for(const k of Object.keys(v)){try{const b=await (await fetch(v[k])).blob();await vPut(k,b);n++}catch(_){}if(n%25===0)st.textContent='lädt … '+n}
-   if(Array.isArray(j.phone))await mPut('phone',j.phone);bufCache.clear();await loadIndex();st.textContent=n+' Aufnahmen geladen ✓';setTimeout(openParent,900)}catch(err){st.textContent='Datei konnte nicht gelesen werden'}}}
+}
+
 
 /* =================== Start =================== */
 ['gesturestart','gesturechange','dblclick','contextmenu','selectstart'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
 document.addEventListener('touchmove',e=>{if(!e.target.closest('#pan'))e.preventDefault()},{passive:false});
 document.addEventListener('pointerdown',()=>audio(),{capture:true});
-document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudSync();if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});
 let lastWH=[innerWidth,innerHeight],rT=0;window.addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{const w=innerWidth,h=innerHeight;if(Math.abs(w-lastWH[0])>40||Math.abs(h-lastWH[1])>40){lastWH=[w,h];if(cur&&!document.getElementById('parent').classList.contains('on'))go(cur.fn,cur.arg,cur.back)}},300)});
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-(async()=>{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}await idbOpen();await loadIndex();go(homeScene)})();
-window.__meer={go,GAMES,homeScene,areaScene,vPut,mPut,loadIndex,openParent,get VIDX(){return VIDX},get cur(){return cur},LV};
+(async()=>{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}await idbOpen();await loadIndex();go(homeScene);cloudSync(true)})();
+window.__meer={cloudSync,go,GAMES,homeScene,areaScene,vPut,mPut,loadIndex,openParent,get VIDX(){return VIDX},get cur(){return cur},LV};
 </script>
 </body>
 </html>

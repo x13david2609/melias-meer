@@ -1,5 +1,5 @@
 // Melias Meer – Offline-Speicher: Die App wird beim ersten Öffnen zwischengespeichert.
-const C = 'melias-meer-v7';
+const C = 'melias-meer-v8';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './icon.png']).catch(() => c.add('./'))));
   self.skipWaiting();
