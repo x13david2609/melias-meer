@@ -901,11 +901,11 @@ const toDataURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.res
 const cloudRelevant=key=>{const id=key.split('|')[0];return !!WD[id]||id.startsWith('tel-')||id.startsWith('schlaflied')};
 async function cloudSync(force){if(!MCFG||cloudBusy||!navigator.onLine)return;if(!force&&Date.now()-cloudTry<5*60e3)return;cloudTry=Date.now();cloudBusy=true;
  try{const base=MCFG.u.replace(/\/$/,''),k='?k='+encodeURIComponent(MCFG.k);const get=(p,o)=>fetch(base+p+k,Object.assign({cache:'no-store'},o||{}));
-  const stt=(await mGet('cloud'))||{rev:-1,h:{}};const rv=await (await get('/api/rev')).json();if(rv.rev===stt.rev&&!force)return;
+  const stt=(await mGet('cloud'))||{rev:-1,h:{}};const ctl=new AbortController(),tt=setTimeout(()=>ctl.abort(),10000);const rv=await (await get('/api/rev',{signal:ctl.signal})).json();clearTimeout(tt);if(rv.rev===stt.rev&&!force)return;
   const ix=await (await get('/api/index')).json();const todo=Object.entries(ix.voices).filter(([key,v])=>cloudRelevant(key)&&stt.h[key]!==v.h);let i=0,fail=0;
   const worker=async()=>{while(i<todo.length){const[key,v]=todo[i++];try{const r=await get('/api/blob/'+v.h,{cache:'default'});if(!r.ok){fail++;continue}await vPut(key,new Blob([await r.blob()],{type:v.t||'audio/wav'}));stt.h[key]=v.h}catch(e){fail++}}};
   await Promise.all([worker(),worker(),worker(),worker()]);
-  for(const key of Object.keys(stt.h)){if(!ix.voices[key]){await vDel(key);delete stt.h[key]}}
+  if(Object.keys(ix.voices).length||!Object.keys(stt.h).length)for(const key of Object.keys(stt.h)){if(!ix.voices[key]){await vDel(key);delete stt.h[key]}}
   const old=PHONE||[];const phone=[];for(const p of Object.values(ix.meta.phone||{})){if(!p||p.del)continue;let photo='',ph=p.photo&&p.photo.h;if(ph){const o=old.find(x=>x.ph===ph);if(o)photo=o.photo;else{try{const r=await get('/api/blob/'+ph,{cache:'default'});if(r.ok)photo=await toDataURL(new Blob([await r.blob()],{type:p.photo.t||'image/jpeg'}))}catch(e){fail++}}}phone.push({id:p.id,name:p.name,lang:p.lang,photo,ph})}
   await mPut('phone',phone);if(!fail)stt.rev=ix.rev;stt.when=Date.now();stt.n=Object.keys(stt.h).length;await mPut('cloud',stt);bufCache.clear();await loadIndex()
  }catch(e){}finally{cloudBusy=false}}

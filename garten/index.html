@@ -1023,7 +1023,7 @@ function cloudRelevant(key){const id=key.split('|')[0];return id.includes(':')||
 async function cloudSync(force){if(!MCFG||cloudBusy||!navigator.onLine)return;if(!force&&Date.now()-cloudTry<5*60e3)return;cloudTry=Date.now();cloudBusy=true;
  try{const base=MCFG.u.replace(/\/$/,''),k='?k='+encodeURIComponent(MCFG.k);const get=(p,o)=>fetch(base+p+k,Object.assign({cache:'no-store'},o||{}));
   const blob=async(ref)=>{const r=await get('/api/blob/'+ref.h,{cache:'default'});if(!r.ok)throw new Error('blob');return new Blob([await r.blob()],{type:ref.t||'application/octet-stream'})};
-  const stt=(await kvGet('cloud'))||{rev:-1,h:{},img:{}};stt.img=stt.img||{};const rv=await (await get('/api/rev')).json();if(rv.rev===stt.rev&&!force)return;
+  const stt=(await kvGet('cloud'))||{rev:-1,h:{},img:{}};stt.img=stt.img||{};const ctl=new AbortController(),tt=setTimeout(()=>ctl.abort(),10000);const rv=await (await get('/api/rev',{signal:ctl.signal})).json();clearTimeout(tt);if(rv.rev===stt.rev&&!force)return;
   const ix=await (await get('/api/index')).json();let fail=0;
   // Fotos und Wortkarten zuerst, damit auch ihre Namen als relevant gelten
   const oldW=new Map(PACK.words.map(w=>[w.id,w]));const words=[];
@@ -1039,7 +1039,7 @@ async function cloudSync(force){if(!MCFG||cloudBusy||!navigator.onLine)return;if
   const todo=Object.entries(ix.voices).filter(([key,v])=>cloudRelevant(key)&&stt.h[key]!==v.h);let i=0;
   const worker=async()=>{while(i<todo.length){const[key,v]=todo[i++];try{PACK.voices[key]=await blob(v);stt.h[key]=v.h}catch(e){fail++}}};
   await Promise.all([worker(),worker(),worker(),worker()]);
-  for(const key of Object.keys(stt.h)){if(!ix.voices[key]){delete PACK.voices[key];delete stt.h[key]}}
+  if(Object.keys(ix.voices).length||!Object.keys(stt.h).length)for(const key of Object.keys(stt.h)){if(!ix.voices[key]){delete PACK.voices[key];delete stt.h[key]}}
   indexPack();await kvSet('pack',PACK);if(!fail)stt.rev=ix.rev;stt.when=Date.now();stt.n=Object.keys(stt.h).length;await kvSet('cloud',stt)
  }catch(e){}finally{cloudBusy=false}}
 async function cloudInfo(){if(!MCFG)return 'Nicht eingerichtet. Die App einmal über den Einrichtungslink aus dem Studio öffnen.';const c=(await kvGet('cloud'))||{};return c.when?`Zuletzt aktualisiert: ${new Date(c.when).toLocaleString('de-AT')} · ${c.n||0} Aufnahmen`:'Noch nicht aktualisiert (braucht Internet).'}
