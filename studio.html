@@ -73,7 +73,7 @@ kbd{background:#eef2f4;border:1px solid #d5dde2;border-radius:4px;padding:1px 6p
 .pc h3{margin:0 0 4px;font-size:17px}
 .slot{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .symb{width:54px;height:54px;border-radius:14px;border:1px solid var(--line);background:#FFF6EA;font-size:32px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center}
-.sympick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 62px}.sympick button{width:44px;height:44px;font-size:26px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}.sympick button.used{opacity:.3}
+.sympick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 62px}.sympick button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;font-size:26px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}.sympick button.used{opacity:.3}
 .rtime{font-size:28px;font-weight:600;text-align:center;min-height:36px;font-variant-numeric:tabular-nums}
 .slot .tx{flex:1;font-size:14px}.slot .tx small{display:block;color:var(--mut)}
 .mini{width:44px;height:44px;border-radius:50%;background:var(--rec);border:3px solid #fff;box-shadow:0 0 0 1px var(--rec);cursor:pointer;flex:none}
@@ -534,25 +534,34 @@ async function renderTel(){const P=$('#tpane');P.innerHTML=`<p class="lead">Für
   const m=document.createElement('div');m.className='msg';c.appendChild(m);pcs.appendChild(c)}fillImgs(P)}
 
 /* =================== Omas Lieder =================== */
-const OMA_SYM={mond:'🌙',stern:'⭐',sonne:'☀️',regenbogen:'🌈',blume:'🌸',schmetterling:'🦋',vogel:'🐦',schaf:'🐑',baer:'🧸',fisch:'🐟',ente:'🦆',kaefer:'🐞',zug:'🚂',ballon:'🎈',herz:'❤️',apfel:'🍎',katze:'🐱',hase:'🐰',elefant:'🐘',boot:'⛵'};
-const OMA_MAX=16;
+const NOTE_COL=['#E05A6D','#3FA796','#F29E4C','#4D7CC9','#9B6BD6','#D9A520'];
+const NOTE_CODES=Array.from({length:18},(_,i)=>'n'+((i+Math.floor(i/6))%3)+(i%6));
+const NOTE_OLD=['mond','stern','sonne','regenbogen','blume','schmetterling','vogel','schaf','baer','fisch','ente','kaefer','zug','ballon','herz','apfel','katze','hase','elefant','boot'];
+function noteSVG(code){let m=/^n([0-2])([0-5])$/.exec(code||'');if(!m){const i=Math.max(0,NOTE_OLD.indexOf(code));const c=NOTE_CODES[i%18];m=/^n(\d)(\d)$/.exec(c)}
+ const sh=+m[1],c=NOTE_COL[+m[2]],w='<svg viewBox="0 0 100 100" style="width:1em;height:1em;display:block" xmlns="http://www.w3.org/2000/svg">';
+ const head=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="15" ry="11" transform="rotate(-22 ${x} ${y})" fill="${c}"/>`;
+ const hi=(x,y)=>`<ellipse cx="${x-5}" cy="${y-4}" rx="5" ry="3" transform="rotate(-22 ${x-5} ${y-4})" fill="#fff" opacity=".45"/>`;
+ if(sh===0)return w+head(38,76)+hi(38,76)+`<rect x="49" y="14" width="7" height="62" rx="3" fill="${c}"/><path d="M53 14 C60 30 82 34 76 60 C74 44 64 40 53 38Z" fill="${c}"/></svg>`;
+ if(sh===1)return w+head(26,78)+head(70,70)+hi(26,78)+hi(70,70)+`<rect x="37" y="22" width="7" height="56" rx="3" fill="${c}"/><rect x="81" y="14" width="7" height="56" rx="3" fill="${c}"/><path d="M37 22 L88 12 L88 26 L37 36Z" fill="${c}"/></svg>`;
+ return w+head(42,74)+hi(42,74)+`<rect x="53" y="14" width="7" height="60" rx="3" fill="${c}"/><circle cx="74" cy="30" r="6" fill="${c}" opacity=".55"/><circle cx="82" cy="50" r="4" fill="${c}" opacity=".4"/></svg>`}
+const OMA_MAX=18;
 const omaKeys=()=>[...V.keys()].filter(k=>k.startsWith('omalied-')).sort();
 const omaSym=k=>k.split('|')[0].split('-')[2];
 let omaPick=null,omaTimer=null;
 async function renderOma(){const P=$('#opane');const keys=omaKeys();const used=new Set(keys.map(omaSym));
- P.innerHTML=`<p class="lead">Für „Melias Meer“ und „Melias Garten“: Oma singt direkt hier ins Handy oder in den Laptop. Jedes Lied bekommt ein eigenes Symbol, darauf tippt Melia zum Abspielen. Am besten in einem ruhigen Raum, Handy etwa eine Armlänge entfernt. Die Höhle bzw. Kachel „Omas Lieder“ erscheint in den Apps, sobald das erste Lied da ist.</p>
+ P.innerHTML=`<p class="lead">Für „Melias Meer“ und „Melias Garten“: Oma singt direkt hier ins Handy oder in den Laptop. Jedes Lied bekommt eine eigene bunte Musiknote, darauf tippt Melia zum Abspielen. Am besten in einem ruhigen Raum, Handy etwa eine Armlänge entfernt. Die Höhle bzw. Kachel „Omas Lieder“ erscheint in den Apps, sobald das erste Lied da ist.</p>
  <div class="pc" style="max-width:640px"><div class="recrow" style="justify-content:center"><div class="rec" id="orec">${keys.length>=OMA_MAX?'Voll':'Neues Lied'}</div></div><div class="rtime" id="otime"></div><div class="msg"></div></div>
  <div class="pc" style="max-width:640px;margin-top:14px"><h3>Lieder (${keys.length})</h3><div id="olist">${keys.length?'':'<p class="lead" style="margin:6px 0 0">Noch keine Lieder.</p>'}</div></div>`;
  const rb=$('#orec');rb.onclick=()=>{if(rec){stopRec();return}if(omaKeys().length>=OMA_MAX){msg('Maximal '+OMA_MAX+' Lieder. Bitte zuerst eins löschen.',true);return}
-  const free=Object.keys(OMA_SYM).filter(x=>!used.has(x));const sym=free[0]||'herz';const key=`omalied-${Date.now().toString(36)}-${sym}|mu|Oma`;const t0=Date.now();
+  const free=NOTE_CODES.filter(x=>!used.has(x));const sym=free[0]||NOTE_CODES[0];const key=`omalied-${Date.now().toString(36)}-${sym}|mu|Oma`;const t0=Date.now();
   startRec({key,long:true,onStart(){rb.classList.add('on');rb.textContent='Stopp';const tm=$('#otime');omaTimer=setInterval(()=>{const s2=Math.floor((Date.now()-t0)/1000);tm.textContent=Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0')},250);msg('Aufnahme läuft … Oma kann jetzt singen. Zum Beenden nochmal tippen.')},
    onEnd(){clearInterval(omaTimer);$('#otime').textContent='';rb.classList.remove('on');rb.textContent='Neues Lied'},async after(){$('#otime').textContent='';renderOma();msg('Lied gespeichert ✓ – wird hochgeladen.')}})};
  const L=$('#olist');keys.forEach((k,i)=>{const sym=omaSym(k);const row=document.createElement('div');row.className='slot';
-  row.innerHTML=`<button class="symb" title="Symbol ändern">${OMA_SYM[sym]||'🎵'}</button><div class="tx">Lied ${i+1}<small>${V.get(k).s?'auf dem Server ✓':'wird hochgeladen …'} · Symbol antippen zum Ändern</small></div><button class="ib pl">▶</button><button class="ib st">■</button><button class="ib dl">✕</button>`;
+  row.innerHTML=`<button class="symb" title="Symbol ändern">${noteSVG(sym)}</button><div class="tx">Lied ${i+1}<small>${V.get(k).s?'auf dem Server ✓':'wird hochgeladen …'} · Symbol antippen zum Ändern</small></div><button class="ib pl">▶</button><button class="ib st">■</button><button class="ib dl">✕</button>`;
   row.querySelector('.pl').onclick=async()=>{msg('Wird geladen …');await playKey(k);};row.querySelector('.st').onclick=()=>stopPlay();
   row.querySelector('.dl').onclick=async()=>{if(!confirm('Dieses Lied löschen? Es verschwindet dann auch auf dem iPad.'))return;stopPlay();await deleteVoice(k);renderOma()};
   row.querySelector('.symb').onclick=()=>{omaPick=omaPick===k?null:k;renderOma()};L.appendChild(row);
-  if(omaPick===k){const pk=document.createElement('div');pk.className='sympick';Object.entries(OMA_SYM).forEach(([code,e])=>{const b=document.createElement('button');b.textContent=e;if(used.has(code)&&code!==sym)b.className='used';
+  if(omaPick===k){const pk=document.createElement('div');pk.className='sympick';NOTE_CODES.forEach(code=>{const b=document.createElement('button');b.innerHTML=noteSVG(code);if(used.has(code)&&code!==sym)b.className='used';
     b.onclick=async()=>{if(code===sym){omaPick=null;renderOma();return}const blob=await getVoiceBlob(k);if(!blob){msg('Konnte das Lied nicht laden.',true);return}
      const nk=k.replace('-'+sym+'|','-'+code+'|');await saveVoice(nk,blob);await deleteVoice(k);omaPick=null;renderOma()};pk.appendChild(b)});L.appendChild(pk)}});
 }

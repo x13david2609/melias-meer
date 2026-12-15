@@ -179,8 +179,17 @@ async function vKeys(){if(!db)return[...MEM.voices.keys()];return (await idb('vo
 async function mPut(k,v){if(!db){MEM.meta.set(k,v);return}await idb('meta','readwrite',s=>s.put(v,k))}
 async function mGet(k){if(!db)return MEM.meta.get(k);return idb('meta','readonly',s=>s.get(k))}
 let VIDX={};let PHONE=[];
-const OMA_SYM={mond:'🌙',stern:'⭐',sonne:'☀️',regenbogen:'🌈',blume:'🌸',schmetterling:'🦋',vogel:'🐦',schaf:'🐑',baer:'🧸',fisch:'🐟',ente:'🦆',kaefer:'🐞',zug:'🚂',ballon:'🎈',herz:'❤️',apfel:'🍎',katze:'🐱',hase:'🐰',elefant:'🐘',boot:'⛵'};
-function omaSongs(){return Object.keys(VIDX).filter(k=>k.startsWith('omalied-')).sort().map(k=>{const id=k.split('|')[0];const sym=id.split('-')[2];return{key:VIDX[k][0].key,ic:OMA_SYM[sym]||'🎵'}})}
+const NOTE_COL=['#E05A6D','#3FA796','#F29E4C','#4D7CC9','#9B6BD6','#D9A520'];
+const NOTE_CODES=Array.from({length:18},(_,i)=>'n'+((i+Math.floor(i/6))%3)+(i%6));
+const NOTE_OLD=['mond','stern','sonne','regenbogen','blume','schmetterling','vogel','schaf','baer','fisch','ente','kaefer','zug','ballon','herz','apfel','katze','hase','elefant','boot'];
+function noteSVG(code){let m=/^n([0-2])([0-5])$/.exec(code||'');if(!m){const i=Math.max(0,NOTE_OLD.indexOf(code));const c=NOTE_CODES[i%18];m=/^n(\d)(\d)$/.exec(c)}
+ const sh=+m[1],c=NOTE_COL[+m[2]],w='<svg viewBox="0 0 100 100" style="width:1em;height:1em;display:block" xmlns="http://www.w3.org/2000/svg">';
+ const head=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="15" ry="11" transform="rotate(-22 ${x} ${y})" fill="${c}"/>`;
+ const hi=(x,y)=>`<ellipse cx="${x-5}" cy="${y-4}" rx="5" ry="3" transform="rotate(-22 ${x-5} ${y-4})" fill="#fff" opacity=".45"/>`;
+ if(sh===0)return w+head(38,76)+hi(38,76)+`<rect x="49" y="14" width="7" height="62" rx="3" fill="${c}"/><path d="M53 14 C60 30 82 34 76 60 C74 44 64 40 53 38Z" fill="${c}"/></svg>`;
+ if(sh===1)return w+head(26,78)+head(70,70)+hi(26,78)+hi(70,70)+`<rect x="37" y="22" width="7" height="56" rx="3" fill="${c}"/><rect x="81" y="14" width="7" height="56" rx="3" fill="${c}"/><path d="M37 22 L88 12 L88 26 L37 36Z" fill="${c}"/></svg>`;
+ return w+head(42,74)+hi(42,74)+`<rect x="53" y="14" width="7" height="60" rx="3" fill="${c}"/><circle cx="74" cy="30" r="6" fill="${c}" opacity=".55"/><circle cx="82" cy="50" r="4" fill="${c}" opacity=".4"/></svg>`}
+function omaSongs(){return Object.keys(VIDX).filter(k=>k.startsWith('omalied-')).sort().map(k=>{const id=k.split('|')[0];const sym=id.split('-')[2];return{key:VIDX[k][0].key,ic:noteSVG(sym)}})}
 async function loadIndex(){VIDX={};const ks=await vKeys();ks.forEach(k=>{const p=String(k).split('|');const kk=p[0]+'|'+p[1];(VIDX[kk]=VIDX[kk]||[]).push({key:k,sp:p[2]})});PHONE=(await mGet('phone'))||[]}
 
 /* =================== Audio =================== */
