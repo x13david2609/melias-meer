@@ -53,6 +53,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sea1);touch-acti
 .sel{outline:1vmin solid rgba(255,240,180,.9);outline-offset:.6vmin}
 .dragging{z-index:40;transition:none!important}
 .pulse{animation:pulse 2.4s ease-in-out infinite}
+.tile.sing{animation:sing 1.1s ease-in-out infinite;box-shadow:0 0 0 1.4vmin rgba(255,255,255,.55)}
+@keyframes sing{0%,100%{transform:scale(1) rotate(0)}25%{transform:scale(1.07) rotate(-3deg)}75%{transform:scale(1.07) rotate(3deg)}}
+.note{position:absolute;font-size:6vmin;color:#fff;pointer-events:none;animation:noteUp 2.6s ease-out forwards;text-shadow:0 .3vmin .6vmin rgba(0,0,0,.18)}
+@keyframes noteUp{from{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1}to{transform:translate(var(--dx),-28vmin) scale(1.2);opacity:0}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 .float{animation:float 6s ease-in-out infinite alternate}
 @keyframes float{from{transform:translateY(-1.2vmin)}to{transform:translateY(1.2vmin)}}
@@ -175,6 +179,8 @@ async function vKeys(){if(!db)return[...MEM.voices.keys()];return (await idb('vo
 async function mPut(k,v){if(!db){MEM.meta.set(k,v);return}await idb('meta','readwrite',s=>s.put(v,k))}
 async function mGet(k){if(!db)return MEM.meta.get(k);return idb('meta','readonly',s=>s.get(k))}
 let VIDX={};let PHONE=[];
+const OMA_SYM={mond:'🌙',stern:'⭐',sonne:'☀️',regenbogen:'🌈',blume:'🌸',schmetterling:'🦋',vogel:'🐦',schaf:'🐑',baer:'🧸',fisch:'🐟',ente:'🦆',kaefer:'🐞',zug:'🚂',ballon:'🎈',herz:'❤️',apfel:'🍎',katze:'🐱',hase:'🐰',elefant:'🐘',boot:'⛵'};
+function omaSongs(){return Object.keys(VIDX).filter(k=>k.startsWith('omalied-')).sort().map(k=>{const id=k.split('|')[0];const sym=id.split('-')[2];return{key:VIDX[k][0].key,ic:OMA_SYM[sym]||'🎵'}})}
 async function loadIndex(){VIDX={};const ks=await vKeys();ks.forEach(k=>{const p=String(k).split('|');const kk=p[0]+'|'+p[1];(VIDX[kk]=VIDX[kk]||[]).push({key:k,sp:p[2]})});PHONE=(await mGet('phone'))||[]}
 
 /* =================== Audio =================== */
@@ -269,18 +275,36 @@ const AREAS=[
  {id:'spielen',ic:'🐠',col:'#E88D8D',games:[['taschenlampe','🔦'],['schatz','🐚'],['baden','🐠'],['kugel','🐡'],['schwarm','🐟'],['angeln','🎣'],['blasen','🫧'],['putzen','🧽']]},
  {id:'entdecken',ic:'🧩',col:'#F2A7A0',games:[['formen','🔺'],['farben','🎨'],['pizza','🍕'],['einkaufen','🛒'],['teddy','🧸'],['telefon','☎️'],['aquarium','🪸']]},
  {id:'musik',ic:'🎵',col:'#E88D8D',games:[['glaeser','🥛'],['wal','🐋'],['tempo','🐢']]},
+ {id:'oma',ic:'👵',col:'#F2B880',songs:1,games:[]},
  {id:'nacht',ic:'🌙',col:'#B39BD6',games:[['quallen','🪼'],['bett','😴']]},
  {id:'gross',ic:'',col:'',lh:1,games:[['muster','🐚'],['weg','🧭'],['spur','✏️'],['fehlt','👀'],['mehr','🐟'],['folge','🐢']]}
 ];
 function caveSVG(a){return `<svg viewBox="0 0 100 100"><path d="M6 96 Q4 12 50 8 Q96 12 94 96 Z" fill="${a.col}"/><path d="M14 96 Q10 22 50 18 Q60 18 66 22 Q30 26 26 96Z" fill="#fff" opacity=".13"/><ellipse cx="50" cy="62" rx="30" ry="30" fill="${a.id==='nacht'?'#0A2236':'#0A3A50'}"/><circle cx="22" cy="40" r="3" fill="#fff" opacity=".35"/><circle cx="78" cy="30" r="2.5" fill="#fff" opacity=".35"/><circle cx="82" cy="70" r="3" fill="#fff" opacity=".25"/></svg>`}
 function homeScene(el){bg(el);const pa=playArea(el);pa.style.bottom='calc(14vmin + var(--sb))';
- const pos=tilesIn(pa,AREAS.length);
- AREAS.forEach((a,i)=>{const p=pos[i],s=p.s;const cv=mk('div','cave btn paper',a.lh?lhSVG():caveSVG(a),pa);place(cv,p.x,p.y,s,s);
+ const AR=AREAS.filter(a=>!a.songs||omaSongs().length);const pos=tilesIn(pa,AR.length);
+ AR.forEach((a,i)=>{const p=pos[i],s=p.s;const cv=mk('div','cave btn paper',a.lh?lhSVG():caveSVG(a),pa);place(cv,p.x,p.y,s,s);
   if(!a.lh){const ic=mk('div','abs fit float','<span class="ic">'+a.ic+'</span>',cv);place(ic,s*.28,s*.38,s*.44,s*.44);ic.style.animationDelay=(-i*1.5)+'s'}
   tap(cv,()=>{blub();go(areaScene,a.id)})})}
-function areaScene(el,id){const a=AREAS.find(x=>x.id===id);if(a.lh)beach(el);else bg(el,id==='nacht'?'night':'');const pa=playArea(el);const pos=tilesIn(pa,a.games.length,Math.min(pa.clientWidth,pa.clientHeight)*.62);
+function areaScene(el,id){const a=AREAS.find(x=>x.id===id);if(a.songs)return omaScene(el);if(a.lh)beach(el);else bg(el,id==='nacht'?'night':'');const pa=playArea(el);const pos=tilesIn(pa,a.games.length,Math.min(pa.clientWidth,pa.clientHeight)*.62);
  a.games.forEach(([g,e],i)=>{const t=a.lh?card(pa,'fit btn'):mk('div','tile fit btn paper c'+(1+i%4),null,pa);t.innerHTML='<span class="ic">'+e+'</span>';const p=pos[i];place(t,p.x,p.y,p.s,p.s);
   tap(t,()=>{blub();go(GAMES[g],null,id)})})}
+
+/* =================== Omas Lieder =================== */
+function omaScene(el){bg(el);const pa=playArea(el);const songs=omaSongs();if(!songs.length)return;
+ const pos=tilesIn(pa,songs.length,Math.min(pa.clientWidth,pa.clientHeight)*.5);
+ let el2=null,url=null,src=null,on=null,noteIv=null;const g0=gen;
+ function stop(){clearInterval(noteIv);noteIv=null;if(on){on.classList.remove('sing');on=null}
+  if(el2){try{el2.pause()}catch(e){}el2.removeAttribute('src');try{el2.load()}catch(e){}el2=null}
+  if(src){try{src.disconnect()}catch(e){}src=null}if(url){URL.revokeObjectURL(url);url=null}}
+ function notes(t){const r=t.getBoundingClientRect(),pr=pa.getBoundingClientRect();const n=mk('div','note',Math.random()<.5?'♪':'♫',pa);n.style.left=(r.left-pr.left+r.width*(.2+Math.random()*.6))+'px';n.style.top=(r.top-pr.top+r.height*.2)+'px';n.style.setProperty('--dx',(Math.random()*12-6)+'vmin');setTimeout(()=>n.remove(),2700)}
+ async function play(sg,t){stop();on=t;t.classList.add('sing');const b=await vGet(sg.key);if(gen!==g0||on!==t)return;if(!b){stop();return}
+  const a=audio();url=URL.createObjectURL(b);el2=new Audio();el2.preload='auto';el2.setAttribute('playsinline','');el2.src=url;
+  try{if(a){src=a.createMediaElementSource(el2);const g=a.createGain();g.gain.value=1.1;src.connect(g);g.connect(master)}}catch(e){src=null}
+  el2.onended=()=>{if(on===t)stop()};noteIv=setInterval(()=>notes(t),700);notes(t);
+  try{await el2.play()}catch(e){stop()}}
+ songs.forEach((sg,i)=>{const t=mk('div','tile fit btn paper c'+(1+i%4),'<span class="ic">'+sg.ic+'</span>',pa);const p=pos[i];place(t,p.x,p.y,p.s,p.s);
+  tap(t,()=>{if(on===t){stop();softLow(.06);return}play(sg,t)})});
+ cur.clean.push(stop)}
 
 /* =================== Ziehen oder Antippen =================== */
 function dragTap(items,targets,onDrop){let sel=null,lastDrop=0;const setSel=it=>{if(sel)sel.el.classList.remove('sel');sel=it;if(it)it.el.classList.add('sel')};
@@ -898,7 +922,7 @@ const GAMES={blasen,putzen,muster,weg,spur,fehlt,mehr,folge,taschenlampe,schatz,
 const MCFG=(()=>{let c=null;try{const q=new URLSearchParams(location.search).get('melia');if(q){const j=JSON.parse(atob(q.replace(/-/g,'+').replace(/_/g,'/')));if(j&&j.u&&j.k){c=j;LS.set('meer-cloud',j)}}}catch(e){}return c||LS.get('meer-cloud',null)})();
 let cloudBusy=false,cloudTry=0;
 const toDataURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r('');f.readAsDataURL(b)});
-const cloudRelevant=key=>{const id=key.split('|')[0];return !!WD[id]||id.startsWith('tel-')||id.startsWith('schlaflied')};
+const cloudRelevant=key=>{const id=key.split('|')[0];return !!WD[id]||id.startsWith('tel-')||id.startsWith('schlaflied')||id.startsWith('omalied-')};
 async function cloudSync(force){if(!MCFG||cloudBusy||!navigator.onLine)return;if(!force&&Date.now()-cloudTry<5*60e3)return;cloudTry=Date.now();cloudBusy=true;
  try{const base=MCFG.u.replace(/\/$/,''),k='?k='+encodeURIComponent(MCFG.k);const get=(p,o)=>fetch(base+p+k,Object.assign({cache:'no-store'},o||{}));
   const stt=(await mGet('cloud'))||{rev:-1,h:{}};const ctl=new AbortController(),tt=setTimeout(()=>ctl.abort(),10000);const rv=await (await get('/api/rev',{signal:ctl.signal})).json();clearTimeout(tt);if(rv.rev===stt.rev&&!force)return;
@@ -907,7 +931,7 @@ async function cloudSync(force){if(!MCFG||cloudBusy||!navigator.onLine)return;if
   await Promise.all([worker(),worker(),worker(),worker()]);
   if(Object.keys(ix.voices).length||!Object.keys(stt.h).length)for(const key of Object.keys(stt.h)){if(!ix.voices[key]){await vDel(key);delete stt.h[key]}}
   const old=PHONE||[];const phone=[];for(const p of Object.values(ix.meta.phone||{})){if(!p||p.del)continue;let photo='',ph=p.photo&&p.photo.h;if(ph){const o=old.find(x=>x.ph===ph);if(o)photo=o.photo;else{try{const r=await get('/api/blob/'+ph,{cache:'default'});if(r.ok)photo=await toDataURL(new Blob([await r.blob()],{type:p.photo.t||'image/jpeg'}))}catch(e){fail++}}}phone.push({id:p.id,name:p.name,lang:p.lang,photo,ph})}
-  await mPut('phone',phone);if(!fail)stt.rev=ix.rev;stt.when=Date.now();stt.n=Object.keys(stt.h).length;await mPut('cloud',stt);bufCache.clear();await loadIndex()
+  await mPut('phone',phone);if(!fail)stt.rev=ix.rev;stt.when=Date.now();stt.n=Object.keys(stt.h).length;await mPut('cloud',stt);bufCache.clear();const n0=omaSongs().length;await loadIndex();if(cur&&cur.fn===homeScene&&omaSongs().length!==n0)go(homeScene)
  }catch(e){}finally{cloudBusy=false}}
 window.addEventListener('online',()=>cloudSync(true));
 
@@ -925,7 +949,7 @@ async function openParent(){stopSpeech();const p=document.getElementById('parent
  <div class="row"><div class="lab">Lautstärke</div>${seg('vol',[['low','Leise'],['mid','Mittel'],['high','Laut']])}</div>
  <div class="row"><div class="lab">Computerstimme, wenn eine Aufnahme fehlt</div>${seg('tts',[['false','Aus'],['true','An']])}</div>
  <div class="row"><div class="lab">Stimmen vom Server</div><div class="info" id="cst">${await cloudInfo()}</div><button class="act" id="cnow" style="margin-top:8px">Jetzt aktualisieren</button></div>
- <div class="row info">Aufnahmen: <b>${total}</b>${spk.size?' · Sprecher: '+[...spk].join(', '):''}<br>Telefon-Personen: ${PHONE.length||'keine (Standardbilder)'}<br>Schlaflied: ${all.some(k=>k.startsWith('schlaflied'))?'vorhanden':'fehlt (Meeresrauschen)'}<br>
+ <div class="row info">Aufnahmen: <b>${total}</b>${spk.size?' · Sprecher: '+[...spk].join(', '):''}<br>Telefon-Personen: ${PHONE.length||'keine (Standardbilder)'}<br>Schlaflied: ${all.some(k=>k.startsWith('schlaflied'))?'vorhanden':'fehlt (Meeresrauschen)'}<br>Omas Lieder: ${omaSongs().length||'keine (Höhle ausgeblendet)'}<br>
  Fehlend Deutsch (${md.length}): ${md.slice(0,40).join(', ')||'–'}<br>Fehlend Türkisch (${mt.length}): ${mt.slice(0,40).join(', ')||'–'}<br>Offline bereit: ${off}</div>
  <div class="row"><button class="act" id="preset">Schwierigkeit zurücksetzen</button></div>`;
  p.classList.add('on');

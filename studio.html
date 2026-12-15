@@ -72,6 +72,9 @@ kbd{background:#eef2f4;border:1px solid #d5dde2;border-radius:4px;padding:1px 6p
 .ph.sq{border-radius:14px}
 .pc h3{margin:0 0 4px;font-size:17px}
 .slot{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.symb{width:54px;height:54px;border-radius:14px;border:1px solid var(--line);background:#FFF6EA;font-size:32px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center}
+.sympick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 62px}.sympick button{width:44px;height:44px;font-size:26px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}.sympick button.used{opacity:.3}
+.rtime{font-size:28px;font-weight:600;text-align:center;min-height:36px;font-variant-numeric:tabular-nums}
 .slot .tx{flex:1;font-size:14px}.slot .tx small{display:block;color:var(--mut)}
 .mini{width:44px;height:44px;border-radius:50%;background:var(--rec);border:3px solid #fff;box-shadow:0 0 0 1px var(--rec);cursor:pointer;flex:none}
 .mini.on{animation:pr 1s infinite;background:#B82E2E}
@@ -110,7 +113,7 @@ dialog label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
  <div class="sp"></div>
  <div id="cloud" title="Server"><i></i><span>nicht verbunden</span></div>
 </header>
-<nav id="nav"><button data-t="w" class="on">Wörter und Sätze</button><button data-t="s">Geschichten</button><button data-t="f">Fotos</button><button data-t="t">Telefon</button><button data-t="x">Einstellungen</button></nav>
+<nav id="nav"><button data-t="w" class="on">Wörter und Sätze</button><button data-t="s">Geschichten</button><button data-t="f">Fotos</button><button data-t="t">Telefon</button><button data-t="o">Omas Lieder</button><button data-t="x">Einstellungen</button></nav>
 <div class="tab on" id="tab-w">
  <div id="side"><div class="f">
   <button class="sb on" data-app="all">Alle</button><button class="sb" data-app="garten">🌼 Garten</button><button class="sb" data-app="meer">🌊 Meer</button>
@@ -121,6 +124,7 @@ dialog label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 <div class="tab" id="tab-s"><div class="work" id="swork"></div></div>
 <div class="tab" id="tab-f"><div class="pane" id="fpane"></div></div>
 <div class="tab" id="tab-t"><div class="pane" id="tpane"></div></div>
+<div class="tab" id="tab-o"><div class="pane" id="opane"></div></div>
 <div class="tab" id="tab-x"><div class="pane" id="xpane"></div></div>
 <dialog id="dlg"><div class="in" id="dlgin"></div></dialog>
 <script>const CONTENT=(()=>{
@@ -529,6 +533,30 @@ async function renderTel(){const P=$('#tpane');P.innerHTML=`<p class="lead">Für
    s.querySelector('.pl').onclick=()=>playKey(key);s.querySelector('.dl').onclick=async()=>{if(!confirm('Nachricht löschen?'))return;await deleteVoice(key);renderTel()};c.appendChild(s)}
   const m=document.createElement('div');m.className='msg';c.appendChild(m);pcs.appendChild(c)}fillImgs(P)}
 
+/* =================== Omas Lieder =================== */
+const OMA_SYM={mond:'🌙',stern:'⭐',sonne:'☀️',regenbogen:'🌈',blume:'🌸',schmetterling:'🦋',vogel:'🐦',schaf:'🐑',baer:'🧸',fisch:'🐟',ente:'🦆',kaefer:'🐞',zug:'🚂',ballon:'🎈',herz:'❤️',apfel:'🍎',katze:'🐱',hase:'🐰',elefant:'🐘',boot:'⛵'};
+const OMA_MAX=16;
+const omaKeys=()=>[...V.keys()].filter(k=>k.startsWith('omalied-')).sort();
+const omaSym=k=>k.split('|')[0].split('-')[2];
+let omaPick=null,omaTimer=null;
+async function renderOma(){const P=$('#opane');const keys=omaKeys();const used=new Set(keys.map(omaSym));
+ P.innerHTML=`<p class="lead">Für „Melias Meer“ und „Melias Garten“: Oma singt direkt hier ins Handy oder in den Laptop. Jedes Lied bekommt ein eigenes Symbol, darauf tippt Melia zum Abspielen. Am besten in einem ruhigen Raum, Handy etwa eine Armlänge entfernt. Die Höhle bzw. Kachel „Omas Lieder“ erscheint in den Apps, sobald das erste Lied da ist.</p>
+ <div class="pc" style="max-width:640px"><div class="recrow" style="justify-content:center"><div class="rec" id="orec">${keys.length>=OMA_MAX?'Voll':'Neues Lied'}</div></div><div class="rtime" id="otime"></div><div class="msg"></div></div>
+ <div class="pc" style="max-width:640px;margin-top:14px"><h3>Lieder (${keys.length})</h3><div id="olist">${keys.length?'':'<p class="lead" style="margin:6px 0 0">Noch keine Lieder.</p>'}</div></div>`;
+ const rb=$('#orec');rb.onclick=()=>{if(rec){stopRec();return}if(omaKeys().length>=OMA_MAX){msg('Maximal '+OMA_MAX+' Lieder. Bitte zuerst eins löschen.',true);return}
+  const free=Object.keys(OMA_SYM).filter(x=>!used.has(x));const sym=free[0]||'herz';const key=`omalied-${Date.now().toString(36)}-${sym}|mu|Oma`;const t0=Date.now();
+  startRec({key,long:true,onStart(){rb.classList.add('on');rb.textContent='Stopp';const tm=$('#otime');omaTimer=setInterval(()=>{const s2=Math.floor((Date.now()-t0)/1000);tm.textContent=Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0')},250);msg('Aufnahme läuft … Oma kann jetzt singen. Zum Beenden nochmal tippen.')},
+   onEnd(){clearInterval(omaTimer);$('#otime').textContent='';rb.classList.remove('on');rb.textContent='Neues Lied'},async after(){$('#otime').textContent='';renderOma();msg('Lied gespeichert ✓ – wird hochgeladen.')}})};
+ const L=$('#olist');keys.forEach((k,i)=>{const sym=omaSym(k);const row=document.createElement('div');row.className='slot';
+  row.innerHTML=`<button class="symb" title="Symbol ändern">${OMA_SYM[sym]||'🎵'}</button><div class="tx">Lied ${i+1}<small>${V.get(k).s?'auf dem Server ✓':'wird hochgeladen …'} · Symbol antippen zum Ändern</small></div><button class="ib pl">▶</button><button class="ib st">■</button><button class="ib dl">✕</button>`;
+  row.querySelector('.pl').onclick=async()=>{msg('Wird geladen …');await playKey(k);};row.querySelector('.st').onclick=()=>stopPlay();
+  row.querySelector('.dl').onclick=async()=>{if(!confirm('Dieses Lied löschen? Es verschwindet dann auch auf dem iPad.'))return;stopPlay();await deleteVoice(k);renderOma()};
+  row.querySelector('.symb').onclick=()=>{omaPick=omaPick===k?null:k;renderOma()};L.appendChild(row);
+  if(omaPick===k){const pk=document.createElement('div');pk.className='sympick';Object.entries(OMA_SYM).forEach(([code,e])=>{const b=document.createElement('button');b.textContent=e;if(used.has(code)&&code!==sym)b.className='used';
+    b.onclick=async()=>{if(code===sym){omaPick=null;renderOma();return}const blob=await getVoiceBlob(k);if(!blob){msg('Konnte das Lied nicht laden.',true);return}
+     const nk=k.replace('-'+sym+'|','-'+code+'|');await saveVoice(nk,blob);await deleteVoice(k);omaPick=null;renderOma()};pk.appendChild(b)});L.appendChild(pk)}});
+}
+
 /* =================== Einstellungen =================== */
 async function renderSettings(){const P=$('#xpane');
  P.innerHTML=`<div class="pc" style="max-width:640px"><h3>Server</h3><p class="lead" style="margin:4px 0 8px">Die Aufnahmen werden auf deinem Server gespeichert. Die Apps auf dem iPad holen sie sich von dort automatisch.</p>
@@ -562,8 +590,8 @@ async function exportPack(){const m=$('#xim');m.textContent='Sicherung wird erst
 
 /* =================== Navigation =================== */
 function renderAll(){renderHead();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===st.tab));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+st.tab));
- if(st.tab==='w')renderWords();else if(st.tab==='s')renderStories();else if(st.tab==='f')renderFotos();else if(st.tab==='t')renderTel();else renderSettings()}
-function refreshView(){if(rec)return;if(st.tab==='w')renderList();else if(st.tab==='f'&&!$('#dlg').open)renderFotos();else if(st.tab==='t')renderTel()}
+ if(st.tab==='w')renderWords();else if(st.tab==='s')renderStories();else if(st.tab==='f')renderFotos();else if(st.tab==='t')renderTel();else if(st.tab==='o')renderOma();else renderSettings()}
+function refreshView(){if(rec)return;if(st.tab==='w')renderList();else if(st.tab==='f'&&!$('#dlg').open)renderFotos();else if(st.tab==='t')renderTel();else if(st.tab==='o')renderOma()}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;saveSt();renderAll()});
 document.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>{st.app=b.dataset.app;document.querySelectorAll('[data-app]').forEach(x=>x.classList.toggle('on',x===b));saveSt();renderWords()});
 $('#fmiss').onclick=()=>{st.miss=!st.miss;$('#fmiss').classList.toggle('on',st.miss);saveSt();renderList()};

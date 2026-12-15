@@ -22,6 +22,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tile{border-radius:5vmin;display:flex;align-items:center;justify-content:center;font-size:var(--fs,15vmin);container-type:size;overflow:hidden;box-shadow:0 1vmin 0 rgba(0,0,0,.08);transition:transform .15s;line-height:1}
 .tile:active{transform:scale(.93)}
 .tile .tin{font-size:56cqmin;line-height:1;white-space:nowrap}
+.tile.sing{animation:gsing 1.1s ease-in-out infinite;box-shadow:0 0 0 1.4vmin rgba(255,255,255,.8),0 1vmin 0 rgba(0,0,0,.08)}
+@keyframes gsing{0%,100%{transform:scale(1) rotate(0)}25%{transform:scale(1.06) rotate(-3deg)}75%{transform:scale(1.06) rotate(3deg)}}
+.gnote{position:absolute;font-size:6vmin;color:#c0587e;pointer-events:none;animation:gnoteUp 2.6s ease-out forwards;z-index:3}
+@keyframes gnoteUp{from{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1}to{transform:translate(var(--dx),-26vmin) scale(1.2);opacity:0}}
 .gcard>.emo{font-size:60cqmin}
 .sil{filter:brightness(0);opacity:.3}
 .emo{line-height:1;pointer-events:none}
@@ -480,7 +484,24 @@ function inside(el,x,y,m=0){const r=el.getBoundingClientRect();return x>r.left-m
 const NAV=[{id:'home'}];let stopCur=null;
 const WORLDS={spielen:{t:'🦋',bg:'#cfeccf',page:'linear-gradient(#eaf6e4,#fdf6ec)'},lernen:{t:'🦉',bg:'#ffe7c2',page:'linear-gradient(#fff4e3,#fdf6ec)'},musik:{t:'🎵',bg:'#d9d4f7',page:'linear-gradient(#efeafd,#fdf6ec)'},unterwegs:{t:'✈️',bg:'#cfe3fb',page:'linear-gradient(#e6f2fb,#fdf6ec)'}};
 const ACTS={};
-const HOME=['spielen','lernen','musik','shelf','unterwegs','nacht'];
+ACTS.oma={t:'👵',bg:'#ffd9b8',name:'Omas Lieder',needs:'braucht Aufnahmen im Studio',relayout:true,page:'linear-gradient(#fff1e3,#fde3ea)',avail:()=>omaSongs().length>0,run(el){
+  const songs=omaSongs();const g=h('div','tiles');el.append(g);
+  const land=innerWidth>innerHeight,n=songs.length;const cols=land?(n<=3?n:n<=4?2:n<=6?3:4):(n<=4?2:3);const rows=Math.ceil(n/cols);
+  g.style.gridTemplateColumns=`repeat(${cols},minmax(0,44vmin))`;g.style.gridTemplateRows=`repeat(${rows},minmax(0,44vmin))`;g.style.justifyContent='center';g.style.alignContent='center';
+  const COLS=['#ffe3b3','#ffd0d8','#d4f0e6','#e3dbff'];let au=null,url=null,src=null,on=null,iv=null,alive=true;
+  function stop(){clearInterval(iv);iv=null;if(on){on.classList.remove('sing');on=null}if(au){try{au.pause()}catch(e){}au.removeAttribute('src');try{au.load()}catch(e){}au=null}if(src){try{src.disconnect()}catch(e){}src=null}if(url){URL.revokeObjectURL(url);url=null}}
+  function note(t){const r=t.getBoundingClientRect(),pr=el.getBoundingClientRect();const d=h('div','gnote',Math.random()<.5?'♪':'♫');d.style.left=(r.left-pr.left+r.width*(.2+Math.random()*.6))+'px';d.style.top=(r.top-pr.top+r.height*.15)+'px';d.style.setProperty('--dx',(Math.random()*12-6)+'vmin');el.append(d);setTimeout(()=>d.remove(),2700)}
+  async function play(sg,t){stop();stopSpeech();on=t;t.classList.add('sing');const a=audio();url=URL.createObjectURL(sg.b);au=new Audio();au.preload='auto';au.setAttribute('playsinline','');au.src=url;
+    try{src=a.createMediaElementSource(au);src.connect(voiceOut)}catch(e){src=null}
+    au.onended=()=>{if(on===t)stop()};iv=setInterval(()=>note(t),700);note(t);try{await au.play()}catch(e){if(alive)stop()}}
+  songs.forEach((sg,i)=>{const t=h('div','tile','<span class="tin">'+sg.ic+'</span>');t.style.background=COLS[i%4];
+    t.addEventListener('pointerdown',()=>{if(on===t){stop();return}play(sg,t)});g.append(t)});
+  return()=>{alive=false;stop()};
+}};
+const HOME=['spielen','lernen','musik','oma','shelf','unterwegs','nacht'];
+const OMA_SYM={mond:'🌙',stern:'⭐',sonne:'☀️',regenbogen:'🌈',blume:'🌸',schmetterling:'🦋',vogel:'🐦',schaf:'🐑',baer:'🧸',fisch:'🐟',ente:'🦆',kaefer:'🐞',zug:'🚂',ballon:'🎈',herz:'❤️',apfel:'🍎',katze:'🐱',hase:'🐰',elefant:'🐘',boot:'⛵'};
+function omaSongs(){return [...REC.keys()].filter(k=>k.startsWith('omalied-')).sort().map(k=>{const sym=k.split('|')[0].split('-')[2];return{b:REC.get(k)[0].b,ic:OMA_SYM[sym]||'🎵'}})}
+
 function isHidden(id){if(S.hidden[id])return true;const a=ACTS[id];return !!(a&&a.avail&&!a.avail())}
 function go(id,arg){NAV.push({id,arg});render()}
 function back(){if(NAV.length>1)NAV.pop();render()}
@@ -970,8 +991,8 @@ const SEG=(key,opts)=>`<div class="sg" data-key="${key}">${opts.map(([v,l])=>`<b
 function packStats(){const n=Object.keys(PACK.voices).length;const sp=new Set(Object.keys(PACK.voices).map(k=>k.split('|')[2]));return n?`${n} Aufnahmen von ${[...sp].join(', ')}. ${PACK.words.length} eigene Wörter/Fotos, ${PACK.stories.length} eigene Geschichten.`:'Noch kein Stimmenpaket geladen.'}
 function renderPanel(){
   const groups={spielen:'Spielen',lernen:'Lernen',musik:'Musik',unterwegs:'Unterwegs'};
-  const vis=Object.entries(groups).map(([w,n])=>`<h3>${n}</h3><div class="vis">${ACT_IDS().filter(a=>ACTS[a].w===w).map(a=>`<label><input type="checkbox" data-act="${a}" ${S.hidden[a]?'':'checked'}>${ACTS[a].name}${ACTS[a].avail&&!ACTS[a].avail()?' (braucht Tiergeräusche)':''}</label>`).join('')}</div>`).join('')
-   +`<h3>Startseite</h3><div class="vis">${['shelf','nacht'].map(a=>`<label><input type="checkbox" data-act="${a}" ${S.hidden[a]?'':'checked'}>${ACTS[a].name}</label>`).join('')}</div>`;
+  const vis=Object.entries(groups).map(([w,n])=>`<h3>${n}</h3><div class="vis">${ACT_IDS().filter(a=>ACTS[a].w===w).map(a=>`<label><input type="checkbox" data-act="${a}" ${S.hidden[a]?'':'checked'}>${ACTS[a].name}${ACTS[a].avail&&!ACTS[a].avail()?' ('+(ACTS[a].needs||'braucht Tiergeräusche')+')':''}</label>`).join('')}</div>`).join('')
+   +`<h3>Startseite</h3><div class="vis">${['oma','shelf','nacht'].map(a=>`<label><input type="checkbox" data-act="${a}" ${S.hidden[a]?'':'checked'}>${ACTS[a].name}${ACTS[a].avail&&!ACTS[a].avail()?' ('+ACTS[a].needs+')':''}</label>`).join('')}</div>`;
   $('#panel').innerHTML=`<h2>Eltern-Einstellungen</h2>
    <h3>Stimmen vom Server</h3><p class="hint" id="vpmsg">Wird geprüft …</p><div class="sg" style="margin-top:8px"><button class="pb" id="vpnow">Jetzt aktualisieren</button></div>
    <h3>Sprache in den Spielen</h3>${SEG('lang',[['de','Deutsch'],['tr','Türkçe'],['beide','Beide abwechselnd']])}
@@ -1019,7 +1040,7 @@ function applyS(){document.body.classList.toggle('dim',!!S.dim);if(master)master
 /* ================= Automatische Aktualisierung vom Server (Dawuds Studio) ================= */
 const MCFG=(()=>{let c=null;try{const q=new URLSearchParams(location.search).get('melia');if(q){const j=JSON.parse(atob(q.replace(/-/g,'+').replace(/_/g,'/')));if(j&&j.u&&j.k){c=j;localStorage.setItem('garten-cloud',JSON.stringify(j))}}}catch(e){}if(!c){try{c=JSON.parse(localStorage.getItem('garten-cloud')||'null')}catch(e){}}return c})();
 let cloudBusy=false,cloudTry=0;
-function cloudRelevant(key){const id=key.split('|')[0];return id.includes(':')||WMAP.has(id)||!!PH[id]||!!LAUT[id]||id.startsWith('fam-')||id.startsWith('own-')||id.startsWith('schlaflied')}
+function cloudRelevant(key){const id=key.split('|')[0];return id.includes(':')||WMAP.has(id)||!!PH[id]||!!LAUT[id]||id.startsWith('fam-')||id.startsWith('own-')||id.startsWith('schlaflied')||id.startsWith('omalied-')}
 async function cloudSync(force){if(!MCFG||cloudBusy||!navigator.onLine)return;if(!force&&Date.now()-cloudTry<5*60e3)return;cloudTry=Date.now();cloudBusy=true;
  try{const base=MCFG.u.replace(/\/$/,''),k='?k='+encodeURIComponent(MCFG.k);const get=(p,o)=>fetch(base+p+k,Object.assign({cache:'no-store'},o||{}));
   const blob=async(ref)=>{const r=await get('/api/blob/'+ref.h,{cache:'default'});if(!r.ok)throw new Error('blob');return new Blob([await r.blob()],{type:ref.t||'application/octet-stream'})};
@@ -1040,7 +1061,7 @@ async function cloudSync(force){if(!MCFG||cloudBusy||!navigator.onLine)return;if
   const worker=async()=>{while(i<todo.length){const[key,v]=todo[i++];try{PACK.voices[key]=await blob(v);stt.h[key]=v.h}catch(e){fail++}}};
   await Promise.all([worker(),worker(),worker(),worker()]);
   if(Object.keys(ix.voices).length||!Object.keys(stt.h).length)for(const key of Object.keys(stt.h)){if(!ix.voices[key]){delete PACK.voices[key];delete stt.h[key]}}
-  indexPack();await kvSet('pack',PACK);if(!fail)stt.rev=ix.rev;stt.when=Date.now();stt.n=Object.keys(stt.h).length;await kvSet('cloud',stt)
+  const n0=omaSongs().length;indexPack();await kvSet('pack',PACK);if(!fail)stt.rev=ix.rev;stt.when=Date.now();stt.n=Object.keys(stt.h).length;await kvSet('cloud',stt);if(NAV[NAV.length-1].id==='home'&&omaSongs().length!==n0)render()
  }catch(e){}finally{cloudBusy=false}}
 async function cloudInfo(){if(!MCFG)return 'Nicht eingerichtet. Die App einmal über den Einrichtungslink aus dem Studio öffnen.';const c=(await kvGet('cloud'))||{};return c.when?`Zuletzt aktualisiert: ${new Date(c.when).toLocaleString('de-AT')} · ${c.n||0} Aufnahmen`:'Noch nicht aktualisiert (braucht Internet).'}
 window.addEventListener('online',()=>cloudSync(true));
@@ -1066,7 +1087,7 @@ document.addEventListener('pointerdown',()=>audio(),{once:true,capture:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudSync();if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-window.__garten={cloudSync,get PACK(){return PACK}};
+window.__garten={cloudSync,indexPack,get PACK(){return PACK}};
 }
 </script>
 </body>

@@ -1,5 +1,5 @@
 // Melias Meer – Offline-Speicher. Löscht nur eigene alte Versionen (beide Apps liegen unter derselben Adresse).
-const P = 'melias-meer-', C = P + 'v9';
+const P = 'melias-meer-', C = P + 'v10';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './icon.png']).catch(() => c.add('./'))));
   self.skipWaiting();
