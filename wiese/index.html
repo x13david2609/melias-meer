@@ -45,8 +45,7 @@ canvas.fx{position:absolute;left:0;top:0;pointer-events:none}
 @keyframes bob{from{transform:translateY(-1vmin)}to{transform:translateY(1vmin)}}
 .drift{animation:drift 14s ease-in-out infinite alternate}
 @keyframes drift{from{transform:translateX(-2.5vmin)}to{transform:translateX(2.5vmin)}}
-.flap svg .wl,.flap svg .wr{animation:flap .7s ease-in-out infinite alternate}
-.flap svg .wl{transform-origin:50% 50%;transform-box:fill-box}
+.flap svg .wl,.flap svg .wr{animation:flap .7s ease-in-out infinite alternate;transform-box:view-box;transform-origin:50% 50%}
 @keyframes flap{from{transform:scaleX(1)}to{transform:scaleX(.55)}}
 .wob{animation:wob .8s ease-in-out}
 @keyframes wob{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}45%{transform:rotate(5deg)}70%{transform:rotate(-3deg)}85%{transform:rotate(1.5deg)}}
@@ -519,16 +518,16 @@ function verstecken(el){paintBG(el,'wiese',{horizon:.4,dots:20});const pa=playAr
  const arts=shuffle(SPOT_ART.map((f,i)=>i)).slice(0,n);let done=false;
  const as=s*.72;const spots=[];
  for(let i=0;i<n;i++){const x=gap+i*(s+gap);
-  let an=null;if(i===hide){an=mk('div','abs toy',art(tier),pa);place(an,x+(s-as)/2,y+s*.12,as,as);an.style.transition='transform .7s cubic-bezier(.3,1.5,.5,1)';an.style.transform=`translateY(${as*.62}px)`}
+  let an=null;if(i===hide){const clip=mk('div','abs',null,pa);place(clip,x-s*.1,y-s*.6,s*1.2,s*1.42);clip.style.overflow='hidden';clip.style.pointerEvents='none';an=mk('div','abs toy',art(tier),clip);place(an,s*.1+(s-as)/2,s*.72,as,as);an.style.transition='transform .7s cubic-bezier(.3,1.5,.5,1)';an.style.transform=`translateY(${as*.62}px)`}
   shadowEl(pa,x+s/2,y+s*.92,s*.95);const sp=toyEl(pa,SPOT_ART[arts[i]](),x,y,s,s,'btn');spots.push({el:sp,an});
   tap(sp,()=>{if(done)return;sp.classList.remove('wob');void sp.offsetWidth;sp.classList.add('wob');puff(.05);
    if(i===hide){done=true;result('verstecken',true,2);an.style.transform=`translateY(${-as*.38}px)`;an.style.zIndex=5;
     T(async()=>{an.classList.add('happy');chime(NOTES[3],.12,1.4);chime(NOTES[5],.1,1.6,.15);await Wd('kuckuck');await Wd(tier);lob()},500);T(()=>go(verstecken,null,'hub'),5200)}
    else{result('verstecken',false,2);softLow(.07);T(()=>peek(1),500)}})}
  const hs=spots[hide];
- function peek(big){if(done)return;hs.an.style.transform=`translateY(${as*(big?.22:.36)}px)`;T(()=>{if(!done)hs.an.style.transform=`translateY(${as*(L===0?.42:.62)}px)`},1300)}
+ function peek(big){if(done)return;hs.an.style.transform=`translateY(${as*(big?-.18:-.06)}px)`;T(()=>{if(!done)hs.an.style.transform=`translateY(${as*(L===0?.02:.62)}px)`},1300)}
  T(()=>{peek(1);WO(tier)},600);
- if(L===0)T(()=>{if(!done)hs.an.style.transform=`translateY(${as*.42}px)`},2000);
+ if(L===0)T(()=>{if(!done)hs.an.style.transform=`translateY(${as*.02}px)`},2000);
  if(L<2){const iv=setInterval(()=>{if(!done)peek(0)},5200);cur.clean.push(()=>clearInterval(iv))}
  handHint(pa,()=>done?null:{kind:'tap',pts:[ctr(hs.el,pa)]},7000);
 }
