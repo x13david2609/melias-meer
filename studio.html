@@ -116,7 +116,7 @@ dialog label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 <nav id="nav"><button data-t="w" class="on">Wörter und Sätze</button><button data-t="s">Geschichten</button><button data-t="f">Fotos</button><button data-t="t">Telefon</button><button data-t="o">Omas Lieder</button><button data-t="x">Einstellungen</button></nav>
 <div class="tab on" id="tab-w">
  <div id="side"><div class="f">
-  <button class="sb on" data-app="all">Alle</button><button class="sb" data-app="garten">🌼 Garten</button><button class="sb" data-app="meer">🌊 Meer</button>
+  <button class="sb on" data-app="all">Alle</button><button class="sb" data-app="garten">🌼 Garten</button><button class="sb" data-app="meer">🌊 Meer</button><button class="sb" data-app="wiese">🌷 Wiese</button>
   <span class="sp"></span><button class="sb" id="fmiss">Nur fehlende</button></div>
   <div class="f" style="padding-top:0;border:0"><span id="cnt"></span></div><div id="list"></div></div>
  <div class="work" id="work"></div>
@@ -320,16 +320,31 @@ const MEER_HINTS={'wo-ist':{de:'Nur „Wo ist“ sagen, als Frage offen lassen. 
 'leg':{de:'Nur „Leg“ sprechen (wie in „Leg die Tomate drauf“).',tr:'Nur „koy“ sprechen (wie in „domates koy“).'},'drauf':{de:'Nur „drauf“, als Satzende.'},
 'mach-farbe':{de:'Nur „Mach“ (wie in „Mach Grün!“).',tr:'Nur „yap“ (wie in „yeşil yap“).'},'welcher-fisch':{de:'Nur „Welcher Fisch ist“, offen lassen (dann kommt die Farbe).',tr:'Nur „Hangi balık“ (dann kommt die Farbe).'},
 'tomaten':{de:'Mehrzahl ohne Artikel, z. B. nach „zwei“.'},'oliven':{de:'Mehrzahl ohne Artikel, z. B. nach „zwei“.'}};
-const CATNAME=Object.assign({},C.cats,{meer:'Meerestiere',formen:'Formen',essen:'Essen',dinge:'Dinge',woerter:'Wörter',lieder:'Lieder'});
-const CATORDER=['saetze',...Object.keys(C.cats).filter(c=>c!=='saetze'&&c!=='laute'),'meer','formen','essen','dinge','woerter','lieder','laute'];
+const CATNAME=Object.assign({},C.cats,{meer:'Meerestiere',formen:'Formen',essen:'Essen',dinge:'Dinge',woerter:'Wörter',lieder:'Lieder',wiese:'Wiese'});
+const CATORDER=['saetze',...Object.keys(C.cats).filter(c=>c!=='saetze'&&c!=='laute'),'meer','wiese','formen','essen','dinge','woerter','lieder','laute'];
 const ITEMS=new Map();
 function addItem(o,app){let it=ITEMS.get(o.id);if(!it){it=Object.assign({},o,{apps:new Set()});ITEMS.set(o.id,it)}it.apps.add(app);return it}
 C.phrases.forEach(p=>addItem(p,'garten'));C.words.forEach(w=>addItem(w,'garten'));C.laute.forEach(l=>addItem(l,'garten'));
 WORDS.forEach(([id,e,de,tr,cat])=>{const ex=ITEMS.get(id);const it=addItem({id,e,de,tr,cat},'meer');if(!ex&&MEER_HINTS[id]){it.hde=MEER_HINTS[id].de;it.htr=MEER_HINTS[id].tr}});
+const WIESE_WORDS=[
+// vorhanden
+['hallo','💗','Hallo Melia!','Merhaba Melia!','saetze'],['lob1','⭐','Super!','Aferin!','saetze'],['lob2','👏','Toll gemacht!','Çok güzel!','saetze'],['lob3','😊','Ja, genau!','Evet, doğru!','saetze'],
+['nochmal','👀','Schau nochmal.','Bir daha bak.','saetze'],['wo-ist','🔍','Wo ist …?','… nerede?','saetze'],['pusten','🌼','Ganz ruhig pusten.','Yavaşça üfle.','saetze'],['kuckuck','🌳','Kuckuck!','Ce-e!','saetze'],
+['gute-nacht','🌙','Gute Nacht','İyi geceler','saetze'],['schlaflied','🎶','Schlaflied (ganzes Lied)','Ninni (bütün şarkı)','lieder'],
+['rot','🔴','rot','kırmızı','farben'],['blau','🔵','blau','mavi','farben'],['gelb','🟡','gelb','sarı','farben'],['gruen','🟢','grün','yeşil','farben'],['lila','🟣','lila','mor','farben'],['rosa','🩷','rosa','pembe','farben'],['farbe-orange','🟠','orange','turuncu','farben'],
+['eins','1️⃣','eins','bir','zahlen'],['zwei','2️⃣','zwei','iki','zahlen'],['drei','3️⃣','drei','üç','zahlen'],
+['karotte','🥕','die Karotte','havuç','essen'],['apfel','🍎','der Apfel','elma','essen'],['birne','🍐','die Birne','armut','obst'],['erdbeere','🍓','die Erdbeere','çilek','obst'],['tomate','🍅','die Tomate','domates','essen'],['korb','🧺','der Korb','sepet','dinge'],
+['blume','🌻','die Blume','çiçek','alltag'],['schmetterling','🦋','der Schmetterling','kelebek','tiere'],['frosch','🐸','der Frosch','kurbağa','tiere'],['hase','🐰','der Hase','tavşan','tiere'],['vogel','🐦','der Vogel','kuş','tiere'],
+// neu für die Wiese
+['igel','🦔','der Igel','kirpi','wiese'],['eule','🦉','die Eule','baykuş','wiese'],['marienkaefer','🐞','der Marienkäfer','uğur böceği','wiese'],['schnecke','🐌','die Schnecke','salyangoz','wiese'],
+['eichhoernchen','🐿️','das Eichhörnchen','sincap','wiese'],['regen','🌧️','der Regen','yağmur','wiese'],['sonne','☀️','die Sonne','güneş','wiese'],['regenbogen','🌈','der Regenbogen','gökkuşağı','wiese'],
+['baum','🌳','der Baum','ağaç','wiese'],['pusteblume','🌼','die Pusteblume','karahindiba','wiese'],['giessen','🚿','Gieß die Blume!','Çiçeği sula!','saetze']
+];
+WIESE_WORDS.forEach(([id,e,de,tr,cat])=>{addItem({id,e,de,tr,cat},'wiese')});
 const ORDER=[];CATORDER.forEach(c=>ITEMS.forEach(it=>{if(it.cat===c)ORDER.push(it.id)}));ITEMS.forEach(it=>{if(!ORDER.includes(it.id))ORDER.push(it.id)});
 const iconOf=id=>{const s=SVGI[id];if(s)return s;const it=ITEMS.get(id);return it?it.e:''};
 const needs=(id,L)=>{const it=ITEMS.get(id);return it&&it[L]&&it[L]!==''};
-const appBadge=it=>(it.apps.has('garten')?'🌼':'')+(it.apps.has('meer')?'🌊':'');
+const appBadge=it=>(it.apps.has('garten')?'🌼':'')+(it.apps.has('meer')?'🌊':'')+(it.apps.has('wiese')?'🌷':'');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug=n=>n.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||('x'+Date.now());
 const $=s=>document.querySelector(s);
@@ -578,7 +593,7 @@ async function renderSettings(){const P=$('#xpane');
  $('#xsync').onclick=async()=>{await sync();$('#xm').textContent=cloudErr||'Abgleich fertig ✓'};
  if(CFG.pw)$('#xout').onclick=()=>{CFG.pw='';lsSet('st2-cfg',CFG);renderSettings();cloudIdle()};
  $('#ximp').onchange=e=>importPack(e.target.files[0]);$('#xexp').onclick=exportPack;
- if(CFG.pw){try{const r=await api('/api/links');const j=await r.json();$('#links').innerHTML=(j.links||[]).map(l=>`<div style="margin-top:8px"><b>${l.includes('garten')?'🌼 Melias Garten':'🌊 Melias Meer'}</b><div class="linkbox">${esc(l)}</div><button class="ib" data-cp="${esc(l)}">Kopieren</button> ${navigator.share?`<button class="ib" data-sh="${esc(l)}">Teilen …</button>`:''}</div>`).join('')||'–';
+ if(CFG.pw){try{const r=await api('/api/links');const j=await r.json();$('#links').innerHTML=((j.links||[]).concat((j.links||[]).filter(l=>/\/melias-meer\/\?melia=/.test(l)).map(l=>l.replace('/melias-meer/?','/melias-meer/wiese/?')))).map(l=>`<div style="margin-top:8px"><b>${l.includes('garten')?'🌼 Melias Garten':l.includes('wiese')?'🌷 Melias Wiese':'🌊 Melias Meer'}</b><div class="linkbox">${esc(l)}</div><button class="ib" data-cp="${esc(l)}">Kopieren</button> ${navigator.share?`<button class="ib" data-sh="${esc(l)}">Teilen …</button>`:''}</div>`).join('')||'–';
   P.querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Kopiert ✓'}catch(e){prompt('Link kopieren:',b.dataset.cp)}});
   P.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>navigator.share({title:'Melias Spiele',url:b.dataset.sh}).catch(()=>{}))}catch(e){$('#links').textContent='Links konnten nicht geladen werden.'}}}
 const dataToBlob=u=>{const i=u.indexOf(',');const mime=(u.slice(0,i).match(/data:([^;]+)/)||[])[1]||'application/octet-stream';const bin=atob(u.slice(i+1));const a=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)a[j]=bin.charCodeAt(j);return new Blob([a],{type:mime})};
