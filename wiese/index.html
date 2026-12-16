@@ -45,8 +45,7 @@ canvas.fx{position:absolute;left:0;top:0;pointer-events:none}
 @keyframes bob{from{transform:translateY(-1vmin)}to{transform:translateY(1vmin)}}
 .drift{animation:drift 14s ease-in-out infinite alternate}
 @keyframes drift{from{transform:translateX(-2.5vmin)}to{transform:translateX(2.5vmin)}}
-.flap svg .wl,.flap svg .wr{animation:flap .7s ease-in-out infinite alternate;transform-box:view-box;transform-origin:50% 50%}
-@keyframes flap{from{transform:scaleX(1)}to{transform:scaleX(.55)}}
+
 .wob{animation:wob .8s ease-in-out}
 @keyframes wob{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}45%{transform:rotate(5deg)}70%{transform:rotate(-3deg)}85%{transform:rotate(1.5deg)}}
 .happy{animation:happy 1.4s ease-in-out}
@@ -225,7 +224,7 @@ const ART={
  vogel:()=>S(Pa('M20 56 L6 48 L10 62Z','#86BBDD')+C(50,54,27,'#A9D3EC')+E(56,60,15,10,'#86BBDD','transform="rotate(-15 56 60)"')+E(42,64,12,9,'#E6F3FA')+`<path d="M76 48 L90 52 L76 57Z" fill="#F2B56B"/>`+eye(66,46)+cheek(64,55,3)+ln('M44 80 l-3 10 M54 80 l2 10','#D99A55',2.6)+shine(42,40,9,4)),
  marienkaefer:(dots=5)=>{const D=(Array.isArray(dots)?dots:[[36,56],[64,56],[40,74],[60,74],[50,46],[30,68],[70,68]].slice(0,dots)).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="#5A4040"/>`).join('');
   return S(ln('M44 26 q-6 -12 -12 -14 M56 26 q6 -12 12 -14','#5A4040',2.4)+`<circle cx="32" cy="12" r="3" fill="#5A4040"/><circle cx="68" cy="12" r="3" fill="#5A4040"/>`+C(50,32,13,'#6A5050')+E(50,62,34,30,'#EE8C86')+ln('M50 34 L50 92','#C9706B',2.4)+D+`<circle cx="45" cy="30" r="3" fill="#fff"/><circle cx="55" cy="30" r="3" fill="#fff"/><circle cx="45.5" cy="30.5" r="1.6" fill="#4A3426"/><circle cx="55.5" cy="30.5" r="1.6" fill="#4A3426"/>`+shine(36,48,10,5))},
- schmetterling:(c='#F4B6C2',c2)=>{c2=c2||'#FFF8EC';return S(`<g class="wl">`+E(30,38,21,23,c,'transform="rotate(-18 30 38)"')+E(33,68,15,14,c)+C(28,36,6,c2,'opacity=".7"')+`</g><g class="wr">`+E(70,38,21,23,c,'transform="rotate(18 70 38)"')+E(67,68,15,14,c)+C(72,36,6,c2,'opacity=".7"')+`</g>`+Rc(46,28,8,50,4,'#7A5A44')+ln('M48 30 q-6 -14 -12 -16 M52 30 q6 -14 12 -16','#7A5A44',2.2)+`<circle cx="36" cy="14" r="2.6" fill="#7A5A44"/><circle cx="64" cy="14" r="2.6" fill="#7A5A44"/>`)},
+ schmetterling:(c='#F4B6C2',c2)=>{c2=c2||'#FFF8EC';const fl=(w,v)=>`<g transform="translate(50 0)"><g><animateTransform attributeName="transform" type="scale" values="1 1;${v} 1;1 1" dur="1.3s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/><g transform="translate(-50 0)">${w}</g></g></g>`;return S(fl(E(30,38,21,23,c,'transform="rotate(-18 30 38)"')+E(33,68,15,14,c)+C(28,36,6,c2,'opacity=".7"'),.5)+fl(E(70,38,21,23,c,'transform="rotate(18 70 38)"')+E(67,68,15,14,c)+C(72,36,6,c2,'opacity=".7"'),.5)+Rc(46,28,8,50,4,'#7A5A44')+ln('M48 30 q-6 -14 -12 -16 M52 30 q6 -14 12 -16','#7A5A44',2.2)+`<circle cx="36" cy="14" r="2.6" fill="#7A5A44"/><circle cx="64" cy="14" r="2.6" fill="#7A5A44"/>`)},
  karotte:()=>S(E(42,18,5,14,'#8FC27F','transform="rotate(-25 42 18)"')+E(52,15,5,15,'#A9D39A')+E(61,19,5,14,'#8FC27F','transform="rotate(25 61 19)"')+Pa('M34 32 Q52 26 68 32 Q62 64 50 94 Q40 66 34 32Z','#F4A766')+ln('M42 44 l8 1 M44 58 l7 1 M47 72 l5 0','#E08C4A',2.2)+shine(44,42,4,10,10)),
  apfel:(c='#EE8C86')=>S(Pa('M50 30 Q74 18 84 44 Q90 74 66 88 Q56 92 50 88 Q44 92 34 88 Q10 74 16 44 Q26 18 50 30Z',c)+ln('M50 30 Q49 20 54 12','#8A6142',3.2)+E(62,18,9,4.5,'#A9D39A','transform="rotate(-25 62 18)"')+shine(32,46,7,12,15)),
  birne:()=>S(Pa('M50 22 Q60 22 62 36 Q64 46 74 58 Q86 80 62 90 Q50 94 38 90 Q14 80 26 58 Q36 46 38 36 Q40 22 50 22Z','#D9E28F')+ln('M50 22 Q50 14 55 8','#8A6142',3.2)+E(62,14,8,4,'#A9D39A','transform="rotate(-25 62 14)"')+shine(36,62,6,12,15)),
