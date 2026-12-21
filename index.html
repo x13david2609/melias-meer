@@ -220,7 +220,7 @@ function lobSound(){chime(784,.16,1.4);chime(1047,.13,1.6,.18)}
 const bufCache=new Map();let speaking=[];let langToggle=0;
 function decode(ab){return new Promise((res,rej)=>{try{const p=ac.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)}catch(e){rej(e)}})}
 async function getBuf(key){if(bufCache.has(key)){const v=bufCache.get(key);bufCache.delete(key);bufCache.set(key,v);return v}const b=await vGet(key);if(!b)return null;try{const ab=await (b.arrayBuffer?b.arrayBuffer():new Response(b).arrayBuffer());const buf=await decode(ab);bufCache.set(key,buf);while(bufCache.size>70)bufCache.delete(bufCache.keys().next().value);return buf}catch(e){return null}}
-function stopSpeech(){speaking.forEach(s=>{try{s.stop()}catch(e){}});speaking=[];try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function stopSpeech(){speaking.forEach(s=>{try{s.stop()}catch(e){}});speaking=[];speakEnd=0;try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function partsFor(spec,L){return (spec[L]||[]).filter(id=>id&&!(WD[id]&&WD[id][L]===''))}
 function hasAll(parts,L){return parts.length&&parts.every(id=>VIDX[id+'|'+L])}
 function chooseLang(spec){let order;if(SET.lang==='de')order=['de'];else if(SET.lang==='tr')order=['tr'];else{order=langToggle?['de','tr']:['tr','de']}
@@ -228,13 +228,17 @@ function chooseLang(spec){let order;if(SET.lang==='de')order=['de'];else if(SET.
 function showHint(){}
 function ttsSay(spec){try{if(!window.speechSynthesis)return false;const L=SET.lang==='both'?(langToggle?'de':'tr'):SET.lang;const parts=partsFor(spec,L);const txt=parts.map(id=>(WD[id]?WD[id][L]:id).replace('…','').trim()).join(' ');const u=new SpeechSynthesisUtterance(txt);u.lang=L==='tr'?'tr-TR':'de-DE';u.rate=.85;speechSynthesis.speak(u);return true}catch(e){return false}}
 // spec: {de:[ids],tr:[ids],icon:id}
-async function say(spec){const g0=gen;stopSpeech();audio();const L=chooseLang(spec);if(!L){if(SET.tts&&ttsSay(spec))return wait(1400);showHint(spec.icon);return wait(700)}
+// Sätze werden nicht mehr abgeschnitten: ein neuer Satz wartet, bis der laufende fertig ist (plus kurze Pause).
+// Nur wenn die Warteschlange zu lang würde (über 2,5 s), wird der alte Satz abgebrochen.
+let speakEnd=0,speakGen=-1;const PAUSE=.45;
+async function say(spec){const g0=gen;audio();if(speakGen!==gen||!ac||speakEnd-ac.currentTime>2.5){stopSpeech();speakEnd=0}const L=chooseLang(spec);if(!L){if(SET.tts&&ttsSay(spec))return wait(1400);showHint(spec.icon);return wait(700)}
  const parts=partsFor(spec,L);
  const spk=new Set();VIDX[parts[0]+'|'+L].forEach(v=>spk.add(v.sp));const common=[...spk].filter(sp=>parts.every(id=>VIDX[id+'|'+L].some(v=>v.sp===sp)));
  const sp=common.length?common[Math.floor(Math.random()*common.length)]:null;
  const keys=parts.map(id=>{const a=VIDX[id+'|'+L];const m=sp?a.find(v=>v.sp===sp):a[Math.floor(Math.random()*a.length)];return m.key});
  const bufs=await Promise.all(keys.map(getBuf));if(g0!==gen)return new Promise(()=>{});if(bufs.some(b=>!b)){showHint(spec.icon);return wait(600)}
- const my=[];let t=ac.currentTime+.05;bufs.forEach(b=>{const s=ac.createBufferSource();s.buffer=b;const g=ac.createGain();g.gain.value=1.15;s.connect(g);g.connect(master);s.start(t);my.push(s);t+=b.duration+.08});speaking=my;
+ if(speakGen!==gen||speakEnd-ac.currentTime>2.5){stopSpeech();speakEnd=0}
+ const my=[];let t=Math.max(ac.currentTime+.05,speakEnd>ac.currentTime?speakEnd+PAUSE:0);bufs.forEach(b=>{const s=ac.createBufferSource();s.buffer=b;const g=ac.createGain();g.gain.value=1.15;s.connect(g);g.connect(master);s.start(t);my.push(s);t+=b.duration+.08});speaking=speaking.filter(x=>x._end>ac.currentTime).concat(my);my.forEach(x=>x._end=t);speakEnd=t;speakGen=gen;
  return wait((t-ac.currentTime)*1000)}
 const S1=id=>({de:[id],tr:[id],icon:id});
 const Wd=id=>say(S1(id));

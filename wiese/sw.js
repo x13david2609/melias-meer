@@ -1,5 +1,5 @@
 // Melias Wiese – Offline-Speicher. Löscht nur eigene alte Versionen (beide Apps liegen unter derselben Adresse).
-const P = 'melias-wiese-', C = P + 'v4';
+const P = 'melias-wiese-', C = P + 'v5';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './icon.png'].map(u => new Request(u, { cache: 'reload' }))).catch(() => c.add('./'))));
   self.skipWaiting();
