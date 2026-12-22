@@ -587,7 +587,7 @@ ACTS.tiere={w:'spielen',t:'🐱',bg:'#ffe0c7',name:'Tiere (Wörter und Geräusch
   function show(p){grid.innerHTML='';[...tabs.children].forEach((t,i)=>t.classList.toggle('on',i===p));
     PAGES[p][1].forEach(id=>{const w=word(id);const d=h('div','gcard');d.append(visual(w));d.addEventListener('pointerdown',async()=>{d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop');tone(rnd(PENTA.slice(0,5)),{type:'marimba',vol:.2,dur:.5});
       const items=[];if(anyRec(id+'-laut'))items.push({id:id+'-laut',lang:LS()[0],anyLang:true,gap:300});items.push(...nameItems(id));
-      const said=await speak(items);if(!said&&MOTIF[id])MOTIF[id].forEach((n,i)=>tone(mf(n),{type:'marimba',vol:.35,when:i*.14,dur:.5}))});grid.append(d)})}
+      const said=await speak(items);if(!said)(MOTIF[id]||[67,72]).forEach((n,i)=>tone(mf(n),{type:'marimba',vol:.35,when:i*.14,dur:.5}))});grid.append(d)})}
   PAGES.forEach((p,i)=>{const t=h('div','',p[0]);t.addEventListener('pointerdown',()=>show(i));tabs.append(t)});show(0);
 }};
 
@@ -1032,7 +1032,7 @@ function renderPanel(){
 }
 {
   const gear=$('#gear');let tm=0;
-  gear.addEventListener('pointerdown',()=>{gear.classList.add('hold');tm=setTimeout(()=>{gear.classList.remove('hold');stopSpeech();renderPanel();cloudInfo().then(t=>{const m=$('#vpmsg');if(m)m.textContent=t});$('#parent').classList.add('show')},1500)});
+  gear.addEventListener('pointerdown',()=>{gear.classList.add('hold');tm=setTimeout(()=>{gear.classList.remove('hold');stopSpeech();renderPanel();cloudInfo().then(t=>{const m=$('#vpmsg');if(m)m.innerHTML=t});$('#parent').classList.add('show')},1500)});
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>gear.addEventListener(ev,()=>{clearTimeout(tm);gear.classList.remove('hold')}));
   const panel=$('#panel');
   panel.addEventListener('click',async e=>{
@@ -1044,7 +1044,7 @@ function renderPanel(){
     if(id==='fclear'){S.flightStart='';S.flightStartMs=0;save();renderPanel()}
     if(id==='ftreset'){S.flugtag=[];save();e.target.textContent='Erledigt'}
     if(id==='lvreset'){S.lv={};save();e.target.textContent='Erledigt'}
-    if(id==='vpnow'){$('#vpmsg').textContent='Wird aktualisiert …';await cloudSync(true);$('#vpmsg').textContent=await cloudInfo()}
+    if(id==='vpnow'){$('#vpmsg').textContent='Wird aktualisiert …';await cloudSync(true);$('#vpmsg').innerHTML=await cloudInfo()}
   });
   panel.addEventListener('change',async e=>{
     const t=e.target;
@@ -1083,7 +1083,7 @@ async function cloudSync(force){if(!MCFG||cloudBusy||!navigator.onLine)return;if
   if(Object.keys(ix.voices).length||!Object.keys(stt.h).length)for(const key of Object.keys(stt.h)){if(!ix.voices[key]){delete PACK.voices[key];delete stt.h[key]}}
   const n0=omaSongs().length;indexPack();await kvSet('pack',PACK);if(!fail)stt.rev=ix.rev;stt.when=Date.now();stt.n=Object.keys(stt.h).length;await kvSet('cloud',stt);if(NAV[NAV.length-1].id==='home'&&omaSongs().length!==n0)render()
  }catch(e){}finally{cloudBusy=false}}
-async function cloudInfo(){if(!MCFG)return 'Nicht eingerichtet. Die App einmal über den Einrichtungslink aus dem Studio öffnen.';const c=(await kvGet('cloud'))||{};return c.when?`Zuletzt aktualisiert: ${new Date(c.when).toLocaleString('de-AT')} · ${c.n||0} Aufnahmen`:'Noch nicht aktualisiert (braucht Internet).'}
+async function cloudInfo(){if(!MCFG)return 'Nicht eingerichtet. Die App einmal über den Einrichtungslink aus dem Studio öffnen.';const c=(await kvGet('cloud'))||{};const miss=[...WMAP.keys()].filter(id=>!LS().some(l=>REC.get(id+'|'+l))).map(id=>WMAP.get(id).de||id);return (c.when?`Zuletzt aktualisiert: ${new Date(c.when).toLocaleString('de-AT')} · ${c.n||0} Aufnahmen`:'Noch nicht aktualisiert (braucht Internet).')+`<br>Wörter ohne Aufnahme (${miss.length}): ${miss.slice(0,40).join(', ')||'keine'}`}
 window.addEventListener('online',()=>cloudSync(true));
 
 /* ================= Start ================= */

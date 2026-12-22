@@ -1,5 +1,5 @@
 // Melias Garten – Offline-Speicher. Löscht nur eigene alte Versionen (beide Apps liegen unter derselben Adresse).
-const P = 'melias-garten-', C = P + 'v5';
+const P = 'melias-garten-', C = P + 'v6';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './icon.png'].map(u => new Request(u, { cache: 'reload' }))).catch(() => c.add('./'))));
   self.skipWaiting();
