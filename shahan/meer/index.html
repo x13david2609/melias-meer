@@ -167,8 +167,8 @@ function icon(id){const s=SVGI[id];return s?'<span class="ic">'+s+'</span>':'<sp
 
 /* =================== Speicher =================== */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const SET=Object.assign({lang:'tr',tts:false,vol:'mid'},LS.get('shahan-meer-set',{}));
-function saveSet(){SET.lang='tr';LS.set('shahan-meer-set',SET)}
+const SET=Object.assign({lang:'fa',tts:false,vol:'mid'},LS.get('shahan-meer-set',{}));
+function saveSet(){if(!['fa','en','tr'].includes(SET.lang))SET.lang='fa';SET.tts=false;LS.set('shahan-meer-set',SET)}
 const LV=LS.get('shahan-meer-lv',{});const STREAK={};
 let db=null;const MEM={voices:new Map(),meta:new Map()};
 function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('shahan-meer',1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('voices'))d.createObjectStore('voices');if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta')};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}})}
@@ -224,7 +224,7 @@ async function getBuf(key){if(bufCache.has(key)){const v=bufCache.get(key);bufCa
 function stopSpeech(){speaking.forEach(s=>{try{s.stop()}catch(e){}});speaking=[];speakEnd=0;try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function partsFor(spec,L){return (spec[L]||[]).filter(id=>id&&!(WD[id]&&WD[id][L]===''))}
 function hasAll(parts,L){return parts.length&&parts.every(id=>VIDX[id+'|'+L])}
-function chooseLang(spec){let order;if(SET.lang==='de')order=['de'];else if(SET.lang==='tr')order=['tr'];else{order=langToggle?['de','tr']:['tr','de']}
+function chooseLang(spec){let order=[SET.lang];
  for(const L of order){if(hasAll(partsFor(spec,L),L))return L}return null}
 function showHint(){}
 function ttsSay(spec){try{if(!window.speechSynthesis)return false;const L=SET.lang==='both'?(langToggle?'de':'tr'):SET.lang;const parts=partsFor(spec,L);const txt=parts.map(id=>(WD[id]?WD[id][L]:id).replace('…','').trim()).join(' ');const u=new SpeechSynthesisUtterance(txt);u.lang=L==='tr'?'tr-TR':'de-DE';u.rate=.85;speechSynthesis.speak(u);return true}catch(e){return false}}
@@ -232,7 +232,7 @@ function ttsSay(spec){try{if(!window.speechSynthesis)return false;const L=SET.la
 // Sätze werden nicht mehr abgeschnitten: ein neuer Satz wartet, bis der laufende fertig ist (plus kurze Pause).
 // Nur wenn die Warteschlange zu lang würde (über 2,5 s), wird der alte Satz abgebrochen.
 let speakEnd=0,speakGen=-1;const PAUSE=.45;
-async function say(spec){spec=Object.assign({},spec,{de:[],tr:(spec.tr||[]).filter(isWordId)});if(!spec.tr.length)return wait(30);const g0=gen;audio();if(speakGen!==gen||!ac||speakEnd-ac.currentTime>2.5){stopSpeech();speakEnd=0}const L=chooseLang(spec);if(!L){if(SET.tts&&ttsSay(spec))return wait(1400);showHint(spec.icon);return wait(700)}
+async function say(spec){{const LL=SET.lang;spec={[LL]:(spec.tr||[]).filter(isWordId),icon:spec.icon};if(!spec[LL].length)return wait(30);}const g0=gen;audio();if(speakGen!==gen||!ac||speakEnd-ac.currentTime>2.5){stopSpeech();speakEnd=0}const L=chooseLang(spec);if(!L){chime(784,.07,.7);return wait(700)}
  const parts=partsFor(spec,L);
  const spk=new Set();VIDX[parts[0]+'|'+L].forEach(v=>spk.add(v.sp));const common=[...spk].filter(sp=>parts.every(id=>VIDX[id+'|'+L].some(v=>v.sp===sp)));
  const sp=common.length?common[Math.floor(Math.random()*common.length)]:null;
@@ -726,7 +726,7 @@ function aquarium(el){bg(el);const pa=playArea(el);const W=pa.clientWidth,H=pa.c
 /* ---------- Schnell und langsam ---------- */
 const ENTCHEN=[[261.6,1],[293.7,1],[329.6,1],[349.2,1],[392,2],[392,2],[440,1],[440,1],[440,1],[440,1],[392,4]];
 function marimba(f,t,vol){const o=ac.createOscillator(),g=ac.createGain(),o2=ac.createOscillator(),g2=ac.createGain();o.type='sine';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*4;env(g,t,.008,vol,.9);env(g2,t,.004,vol*.15,.12);o.connect(g);o2.connect(g2);g.connect(bus());g2.connect(bus());o.start(t);o2.start(t);o.stop(t+1);o2.stop(t+.2)}
-const audible=id=>!!(VIDX[id+'|de']||VIDX[id+'|tr'])||!!SET.tts;
+const audible=id=>!!VIDX[id+'|'+SET.lang];
 function tempo(el){bg(el);const pa=playArea(el);const W=pa.clientWidth,H=pa.clientHeight,m=Math.min(W,H);const L=(Math.min(lvl('tempo'),1)&&audible('langsam')&&audible('schnell'))?1:0;
  const A=[{id:'schildkroete',w:'langsam',beat:.62,oct:1,lane:0},{id:'delfin',w:'schnell',beat:.22,oct:2,lane:1}];const lh=H/2;const s=Math.min(lh*.85,m*.38,W*.4);let busy=false,done=false;const want=L?rnd(['langsam','schnell']):null;
  A.forEach(a=>{const lane=mk('div','abs',null,pa);place(lane,0,a.lane*lh+lh*.06,W,lh*.88);lane.style.cssText+=';background:rgba(255,255,255,.08);border-radius:4vmin';
@@ -940,11 +940,11 @@ const GAMES={blasen,putzen,muster,weg,spur,fehlt,mehr,folge,taschenlampe,schatz,
 const MCFG=(()=>{let c=null;try{const q=new URLSearchParams(location.search).get('s');if(q){const j=JSON.parse(atob(q.replace(/-/g,'+').replace(/_/g,'/')));if(j&&j.u&&j.k){c=j;LS.set('shahan-meer-cloud',j)}}}catch(e){}return c||LS.get('shahan-meer-cloud',null)})();
 let cloudBusy=false,cloudTry=0;
 const toDataURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r('');f.readAsDataURL(b)});
-let PREF=new Set();const cloudRelevant=key=>{const p=key.split('|');return p[1]==='tr'&&isWordId(p[0])&&!(p[2]==='Papa Ibo'&&PREF.has(p[0]))};
+const cloudRelevant=key=>{const p=key.split('|');return ['fa','en','tr'].includes(p[1])&&isWordId(p[0])&&p[2]!=='Papa Ibo'};
 async function cloudSync(force){if(!MCFG||cloudBusy||!navigator.onLine)return;if(!force&&Date.now()-cloudTry<5*60e3)return;cloudTry=Date.now();cloudBusy=true;
  try{const base=MCFG.u.replace(/\/$/,''),k='?k='+encodeURIComponent(MCFG.k);const get=(p,o)=>fetch(base+p+k,Object.assign({cache:'no-store'},o||{}));
   const stt=(await mGet('cloud'))||{rev:-1,h:{}};const ctl=new AbortController(),tt=setTimeout(()=>ctl.abort(),10000);const rv=await (await get('/api/rev',{signal:ctl.signal})).json();clearTimeout(tt);if(rv.rev===stt.rev&&!force)return;
-  const ix=await (await get('/api/index')).json();PREF=new Set(Object.keys(ix.voices).map(k=>k.split('|')).filter(p=>p[1]==='tr'&&p[2]!=='Papa Ibo').map(p=>p[0]));const todo=Object.entries(ix.voices).filter(([key,v])=>cloudRelevant(key)&&stt.h[key]!==v.h);let i=0,fail=0;
+  const ix=await (await get('/api/index')).json();const todo=Object.entries(ix.voices).filter(([key,v])=>cloudRelevant(key)&&stt.h[key]!==v.h);let i=0,fail=0;
   const worker=async()=>{while(i<todo.length){const[key,v]=todo[i++];try{const r=await get('/api/blob/'+v.h,{cache:'default'});if(!r.ok){fail++;continue}await vPut(key,new Blob([await r.blob()],{type:v.t||'audio/wav'}));stt.h[key]=v.h}catch(e){fail++}}};
   await Promise.all([worker(),worker(),worker(),worker()]);
   if(Object.keys(ix.voices).length||!Object.keys(stt.h).length)for(const key of Object.keys(stt.h)){if(!ix.voices[key]||!cloudRelevant(key)){await vDel(key);delete stt.h[key]}}
@@ -960,12 +960,12 @@ function seg(key,opts){return `<div class="seg" data-k="${key}">`+opts.map(([v,l
 async function cloudInfo(){if(!MCFG)return 'Nicht eingerichtet. Die App einmal über den Einrichtungslink aus dem Studio öffnen.';const c=(await mGet('cloud'))||{};return c.when?`Zuletzt aktualisiert: ${new Date(c.when).toLocaleString('de-AT')} · ${c.n||0} Aufnahmen`:'Noch nicht aktualisiert (braucht Internet).'}
 async function openParent(){stopSpeech();const p=document.getElementById('parent'),pan=document.getElementById('pan');await loadIndex();
  const all=Object.keys(VIDX);const spk=new Set();all.forEach(k=>VIDX[k].forEach(v=>spk.add(v.sp)));const total=all.reduce((a,k)=>a+VIDX[k].length,0);
- const need=WORDS.map(w=>w[0]).filter(id=>id!=='schlaflied');const miss=L=>need.filter(id=>WD[id][L]!==''&&!VIDX[id+'|'+L]);const md=miss('de'),mt=miss('tr');
+ const need=WORDS.map(w=>w[0]).filter(id=>id!=='schlaflied');const miss=L=>need.filter(id=>WD[id][L]!==''&&!VIDX[id+'|'+L]);const md=miss('de'),mt=miss(SET.lang);
  let off='unbekannt';try{off=navigator.serviceWorker&&navigator.serviceWorker.controller?'ja, App ist offline gespeichert':'noch nicht (einmal online neu laden)'}catch(e){}
  pan.innerHTML=`<button class="act close" id="pclose">Schließen</button><h2>Elternmenü</h2>
- 
+ <div class="row"><div class="lab">Sprache der Stimme</div>${seg('lang',[['fa','Farsi'],['en','Englisch'],['tr','Türkisch']])}</div>
  <div class="row"><div class="lab">Lautstärke</div>${seg('vol',[['low','Leise'],['mid','Mittel'],['high','Laut']])}</div>
- <div class="row"><div class="lab">Computerstimme, wenn eine Aufnahme fehlt</div>${seg('tts',[['false','Aus'],['true','An']])}</div>
+ 
  <div class="row"><div class="lab">Stimmen vom Server</div><div class="info" id="cst">${await cloudInfo()}</div><button class="act" id="cnow" style="margin-top:8px">Jetzt aktualisieren</button></div>
  <div class="row info">Aufnahmen: <b>${total}</b>${spk.size?' · Sprecher: '+[...spk].join(', '):''}<br>Telefon-Personen: ${PHONE.length||'keine (Standardbilder)'}<br>Schlaflied: ${all.some(k=>k.startsWith('schlaflied'))?'vorhanden':'fehlt (Meeresrauschen)'}<br>Omas Lieder: ${omaSongs().length||'keine (Höhle ausgeblendet)'}<br>
  Fehlende Wörter (${mt.length}): ${mt.slice(0,40).join(', ')||'–'}<br>Offline bereit: ${off}</div>

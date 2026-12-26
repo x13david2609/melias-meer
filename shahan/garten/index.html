@@ -254,7 +254,7 @@ const phrases=[
  P('gute-nacht','🌙','Gute Nacht.','İyi geceler.'),
  P('schlaflied','🎶','Schlaflied singen','Ninni söyleyin',{opt:true,long:true,hde:'Ein Schlaflied leise und ruhig singen, z. B. „Guten Abend, gut’ Nacht“. Darf mehrere Minuten dauern.',htr:'Sakin bir ninni söyleyin, örneğin „Dandini dandini dastana“. Birkaç dakika sürebilir.'})
 ];
-const cats={saetze:'Sätze',tiere:'Tiere',laute:'Tiergeräusche (optional)',australien:'Australien',obst:'Obst',farben:'Farben',zahlen:'Zahlen',instrumente:'Instrumente',gefuehle:'Gefühle',koerper:'Körper',alltag:'Alltag',kleidung:'Kleidung',fahrzeuge:'Fahrzeuge',begriffe:'Begriffe',familie:'Familie',eigenes:'Eigene Wörter'};
+const cats={saetze:'Sätze',tiere:'Tiere',laute:'Tiergeräusche (optional)',australien:'Tiere der Welt',obst:'Obst',farben:'Farben',zahlen:'Zahlen',instrumente:'Instrumente',gefuehle:'Gefühle',koerper:'Körper',alltag:'Alltag',kleidung:'Kleidung',fahrzeuge:'Fahrzeuge',begriffe:'Begriffe',familie:'Familie',eigenes:'Eigene Wörter'};
 
 const S=(bg,items)=>({bg,items});
 const stories=[];
@@ -293,10 +293,10 @@ function h(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=
 {const st=document.createElement('style');st.textContent=C.sceneCSS;document.head.append(st)}
 
 /* ================= Einstellungen ================= */
-const S={lang:'tr',storyLang:'de',vol:'mittel',dim:false,tts:false,storyText:true,autoPage:true,hidden:{},flightStart:'',flightHours:22,lv:{},sleepMin:'30'};
+const S={lang:'fa',storyLang:'de',vol:'mittel',dim:false,tts:false,storyText:true,autoPage:true,hidden:{},flightStart:'',flightHours:22,lv:{},sleepMin:'30'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('shahan-garten')||'{}'))}catch(e){}
-S.lang='tr';if(typeof S.tts!=='boolean')S.tts=false;if(!S.hidden||typeof S.hidden!=='object')S.hidden={};if(!S.lv||typeof S.lv!=='object')S.lv={};
-function save(){S.lang='tr';try{localStorage.setItem('shahan-garten',JSON.stringify(S))}catch(e){}}
+if(!['fa','en','tr'].includes(S.lang))S.lang='fa';S.tts=false;if(!S.hidden||typeof S.hidden!=='object')S.hidden={};if(!S.lv||typeof S.lv!=='object')S.lv={};
+function save(){if(!['fa','en','tr'].includes(S.lang))S.lang='fa';S.tts=false;try{localStorage.setItem('shahan-garten',JSON.stringify(S))}catch(e){}}
 const VOL={leise:.25,mittel:.5,laut:.85};
 
 /* ================= Audio ================= */
@@ -399,7 +399,7 @@ if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loa
 function voiceFor(l){const c=voices.filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(l));const q=v=>/premium/i.test(v.voiceURI+v.name)?3:/enhanced|erweitert/i.test(v.voiceURI+v.name)?2:/compact|eloquence|novelty/i.test(v.voiceURI)?0:1;return c.sort((a,b)=>q(b)-q(a))[0]}
 function ttsP(text,lang){return new Promise(res=>{try{if(!('speechSynthesis' in window))return res(false);const v=voiceFor(lang);if(!v)return res(false);const u=new SpeechSynthesisUtterance(text);u.lang=lang==='de'?'de-DE':'tr-TR';u.voice=v;u.rate=.92;u.volume=Math.min(1,VOL[S.vol]*1.6);u.onend=()=>res(true);u.onerror=()=>res(false);speechSynthesis.speak(u);setTimeout(()=>res(true),text.length*160+2500)}catch(e){res(false)}})}
 const isWordId=id=>{const w=WMAP.get(id);return !!w&&!/^(fam-|own-)/.test(id)&&!['familie','eigenes'].includes(w.cat)};
-async function speak(items){items=items.filter(it=>!it.id||isWordId(it.id)).map(it=>it.id?Object.assign({},it,{lang:'tr',anyLang:false}):it);
+async function speak(items){items=items.filter(it=>!it.id||isWordId(it.id)).map(it=>it.id?Object.assign({},it,{lang:S.lang,anyLang:false}):it);
   stopSpeech();const tok=seqTok;let said=false;
   for(const it of items){
     if(tok!==seqTok)return said;
@@ -980,16 +980,17 @@ function renderPanel(){
    +'';
   $('#panel').innerHTML=`<h2>Eltern-Einstellungen</h2>
    <h3>Stimmen vom Server</h3><p class="hint" id="vpmsg">Wird geprüft …</p><div class="sg" style="margin-top:8px"><button class="pb" id="vpnow">Jetzt aktualisieren</button></div>
-         <h3>Computerstimme, wenn eine Aufnahme fehlt</h3>${SEG('tts',[['false','Aus'],['true','An']])}<p class="hint">Bei „Aus“ bleibt es still. Bei „Wo ist …?“ erscheint dann oben ein kleines Bild als Hinweis.</p>
+   <h3>Sprache in den Spielen</h3>${SEG('lang',[['fa','Farsi'],['en','English'],['tr','Türkçe']])}
+      
    <h3>Lautstärke</h3>${SEG('vol',[['leise','Leise'],['mittel','Mittel'],['laut','Laut']])}
    <h3>Bildschirm</h3>${SEG('dim',[['false','Normal'],['true','Gedimmt (Kabine)']])}
-   <h3>Flug (für die Reise-Karte)</h3><div class="sg"><input class="inp" type="datetime-local" id="fstart" value="${toLocalInput(S.flightStartMs)}" style="flex:2"><input class="inp" type="number" min="1" max="40" step="0.5" id="fhours" value="${S.flightHours}" style="flex:1"></div>
-   <p class="hint">Abflugzeit in der aktuellen Uhrzeit des iPads und Gesamtdauer in Stunden inklusive Umstieg. Wechselt das iPad später die Zeitzone, rechnet die Karte trotzdem richtig weiter. Das Flugzeug wandert dann von allein Richtung Australien.</p>
-   <div class="sg" style="margin-top:8px"><button class="pb" id="fnow">Abflug jetzt</button><button class="pb" id="fclear">Zurücksetzen</button><button class="pb" id="ftreset">Flugtag-Häkchen löschen</button></div>
+   <div style="display:none"><h3>Flug</h3><div class="sg"><input class="inp" type="datetime-local" id="fstart" value="${toLocalInput(S.flightStartMs)}" style="flex:2"><input class="inp" type="number" min="1" max="40" step="0.5" id="fhours" value="${S.flightHours}" style="flex:1"></div>
+   <p class="hint">Abflugzeit in der aktuellen Uhrzeit des iPads und Gesamtdauer in Stunden inklusive Umstieg. Wechselt das iPad später die Zeitzone, rechnet die Karte trotzdem richtig weiter. </p>
+   <div class="sg" style="margin-top:8px"><button class="pb" id="fnow">Abflug jetzt</button><button class="pb" id="fclear">Zurücksetzen</button><button class="pb" id="ftreset">Flugtag-Häkchen löschen</button></div></div>
    <h3>Bereiche anzeigen</h3>${vis}
    <h3>Schwierigkeit</h3><div class="sg"><button class="pb" id="lvreset">Alle Spiele wieder auf leicht stellen</button></div><p class="hint">Die Spiele werden nach 3 richtigen Antworten in Folge etwas schwerer und nach 2 Fehlern wieder leichter.</p>
    <button class="close" id="closeParent">Schließen</button>
-   <p class="hint">Das Menü öffnet sich, wenn man das Zahnrad 1,5 Sekunden gedrückt hält. Fürs Flugzeug: Einstellungen &gt; Bedienungshilfen &gt; Geführter Zugriff.</p>`;
+   <p class="hint">Das Menü öffnet sich, wenn man das Zahnrad 1,5 Sekunden gedrückt hält. Tipp: Einstellungen &gt; Bedienungshilfen &gt; Geführter Zugriff.</p>`;
 }
 {
   const gear=$('#gear');let tm=0;
@@ -1021,12 +1022,12 @@ function applyS(){document.body.classList.toggle('dim',!!S.dim);if(master)master
 /* ================= Automatische Aktualisierung vom Server (Dawuds Studio) ================= */
 const MCFG=(()=>{let c=null;try{const q=new URLSearchParams(location.search).get('s');if(q){const j=JSON.parse(atob(q.replace(/-/g,'+').replace(/_/g,'/')));if(j&&j.u&&j.k){c=j;localStorage.setItem('shahan-garten-cloud',JSON.stringify(j))}}}catch(e){}if(!c){try{c=JSON.parse(localStorage.getItem('shahan-garten-cloud')||'null')}catch(e){}}return c})();
 let cloudBusy=false,cloudTry=0;
-let PREF=new Set();function cloudRelevant(key){const p=key.split('|');return p[1]==='tr'&&isWordId(p[0])&&!(p[2]==='Papa Ibo'&&PREF.has(p[0]))}
+function cloudRelevant(key){const p=key.split('|');return ['fa','en','tr'].includes(p[1])&&isWordId(p[0])&&p[2]!=='Papa Ibo'}
 async function cloudSync(force){if(!MCFG||cloudBusy||!navigator.onLine)return;if(!force&&Date.now()-cloudTry<5*60e3)return;cloudTry=Date.now();cloudBusy=true;
  try{const base=MCFG.u.replace(/\/$/,''),k='?k='+encodeURIComponent(MCFG.k);const get=(p,o)=>fetch(base+p+k,Object.assign({cache:'no-store'},o||{}));
   const blob=async(ref)=>{const r=await get('/api/blob/'+ref.h,{cache:'default'});if(!r.ok)throw new Error('blob');return new Blob([await r.blob()],{type:ref.t||'application/octet-stream'})};
   const stt=(await kvGet('cloud'))||{rev:-1,h:{},img:{}};stt.img=stt.img||{};const ctl=new AbortController(),tt=setTimeout(()=>ctl.abort(),10000);const rv=await (await get('/api/rev',{signal:ctl.signal})).json();clearTimeout(tt);if(rv.rev===stt.rev&&!force)return;
-  const ix=await (await get('/api/index')).json();let fail=0;PREF=new Set(Object.keys(ix.voices).map(k=>k.split('|')).filter(p=>p[1]==='tr'&&p[2]!=='Papa Ibo').map(p=>p[0]));
+  const ix=await (await get('/api/index')).json();let fail=0;
   // Fotos und Wortkarten zuerst, damit auch ihre Namen als relevant gelten
   const oldW=new Map(PACK.words.map(w=>[w.id,w]));const words=[];
   for(const w of []){if(!w||w.del||!w.img)continue;const o=oldW.get(w.id);let img=o&&o.imgh===w.img.h?o.img:null;if(!img){try{img=await blob(w.img)}catch(e){fail++;continue}}words.push({id:w.id,e:w.e||'💗',de:w.de,tr:w.tr||w.de,cat:w.cat||'familie',img,imgh:w.img.h})}
@@ -1044,7 +1045,7 @@ async function cloudSync(force){if(!MCFG||cloudBusy||!navigator.onLine)return;if
   if(Object.keys(ix.voices).length||!Object.keys(stt.h).length)for(const key of Object.keys(stt.h)){if(!ix.voices[key]||!cloudRelevant(key)){delete PACK.voices[key];delete stt.h[key]}}
   const n0=omaSongs().length;indexPack();await kvSet('pack',PACK);if(!fail)stt.rev=ix.rev;stt.when=Date.now();stt.n=Object.keys(stt.h).length;await kvSet('cloud',stt);if(NAV[NAV.length-1].id==='home'&&omaSongs().length!==n0)render()
  }catch(e){}finally{cloudBusy=false}}
-async function cloudInfo(){if(!MCFG)return 'Nicht eingerichtet. Die App einmal über den Einrichtungslink aus dem Studio öffnen.';const c=(await kvGet('cloud'))||{};const miss=[...WMAP.keys()].filter(id=>!LS().some(l=>REC.get(id+'|'+l))).map(id=>WMAP.get(id).de||id);return (c.when?`Zuletzt aktualisiert: ${new Date(c.when).toLocaleString('de-AT')} · ${c.n||0} Aufnahmen`:'Noch nicht aktualisiert (braucht Internet).')+`<br>Wörter ohne Aufnahme (${miss.length}): ${miss.slice(0,40).join(', ')||'keine'}`}
+async function cloudInfo(){if(!MCFG)return 'Nicht eingerichtet. Die App einmal über den Einrichtungslink aus dem Studio öffnen.';const c=(await kvGet('cloud'))||{};const miss=[...WMAP.keys()].filter(isWordId).filter(id=>!LS().some(l=>REC.get(id+'|'+l))).map(id=>WMAP.get(id).de||id);return (c.when?`Zuletzt aktualisiert: ${new Date(c.when).toLocaleString('de-AT')} · ${c.n||0} Aufnahmen`:'Noch nicht aktualisiert (braucht Internet).')+`<br>Wörter ohne Aufnahme (${miss.length}): ${miss.slice(0,40).join(', ')||'keine'}`}
 window.addEventListener('online',()=>cloudSync(true));
 
 /* ================= Start ================= */

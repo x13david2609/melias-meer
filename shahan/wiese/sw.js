@@ -1,5 +1,5 @@
 // Shahans App – Offline-Speicher. Löscht nur eigene alte Versionen (beide Apps liegen unter derselben Adresse).
-const P = 'shahan-wiese-', C = P + 'v1';
+const P = 'shahan-wiese-', C = P + 'v2';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './icon.png'].map(u => new Request(u, { cache: 'reload' }))).catch(() => c.add('./'))));
   self.skipWaiting();
