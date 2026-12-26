@@ -1,5 +1,5 @@
 // Melias Meer – Offline-Speicher. Löscht nur eigene alte Versionen (beide Apps liegen unter derselben Adresse).
-const P = 'melias-meer-', C = P + 'v13';
+const P = 'melias-meer-', C = P + 'v14';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './icon.png'].map(u => new Request(u, { cache: 'reload' }))).catch(() => c.add('./'))));
   self.skipWaiting();
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   if (u.origin !== location.origin || !u.pathname.startsWith(sc)) return;
   // Garten, Wiese und Studio haben eigene Speicher – nicht anfassen
   const rest = u.pathname.slice(sc.length);
-  if (/^(garten|wiese)(\/|$)/.test(rest) || rest.startsWith('studio')) return;
+  if (/^(garten|wiese|shahan)(\/|$)/.test(rest) || rest.startsWith('studio')) return;
   // Netz zuerst, aber höchstens 3 s warten (Flughafen-/Bord-WLAN), dann aus dem Speicher.
   const net = fetch(req).then(r => { if (r && r.ok && !r.redirected) { const cp = r.clone(); caches.open(C).then(c => c.put(req, cp)); } return r; });
   e.respondWith(new Promise(resolve => {
